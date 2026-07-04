@@ -330,6 +330,8 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .litem-label{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)}
 .litem-del{font-size:12px;cursor:pointer;color:var(--text3);padding:0 2px;transition:color .15s;flex-shrink:0}
 .litem-del:hover{color:var(--red)}
+.litem-dup{font-size:13px;cursor:pointer;color:var(--text3);padding:0 2px;transition:color .15s;flex-shrink:0}
+.litem-dup:hover{color:var(--blue)}
 .llist-empty{font-size:12px;color:var(--text3);text-align:center;padding:10px 0}
 
 /* ── FONT PICKER ── */
@@ -693,6 +695,10 @@ input[type=range]::-moz-range-thumb{
         <div class="rpanel-block">
           <div class="rpanel-title">Текстовые слои</div>
           <div class="llist" id="llist"><div class="llist-empty">Нажмите «+ Добавить»</div></div>
+          <div style="display:flex;gap:5px;margin-bottom:5px">
+            <button class="btn btn-glass btn-sm" style="flex:1;justify-content:center" onclick="addTitleLayer()" title="Слой с названием книги">+ Название</button>
+            <button class="btn btn-glass btn-sm" style="flex:1;justify-content:center" onclick="addAuthorLayer()" title="Слой с автором">+ Автор</button>
+          </div>
           <div style="display:flex;gap:5px">
             <button class="btn btn-purple btn-sm" style="flex:1;justify-content:center" onclick="addLayer()">+ Текст</button>
             <button class="btn btn-glass btn-sm" style="flex:1;justify-content:center" onclick="addMaskToSelected()" title="Добавить маску к выбранному тексту">Маска</button>
@@ -931,6 +937,10 @@ input[type=range]::-moz-range-thumb{
             </div>
           </div>
           <div class="llist" id="mg-llist"><div class="llist-empty">Нажмите «+ Добавить»</div></div>
+          <div style="display:flex;gap:5px;margin-bottom:5px">
+            <button class="btn btn-glass btn-sm" style="flex:1;justify-content:center" onclick="mgAddTitleLayer()" title="Слой с названием книги">+ Название</button>
+            <button class="btn btn-glass btn-sm" style="flex:1;justify-content:center" onclick="mgAddAuthorLayer()" title="Слой с автором">+ Автор</button>
+          </div>
           <div style="display:flex;gap:5px">
             <button class="btn btn-purple btn-sm" style="flex:1;justify-content:center" onclick="mgAddLayer()">+ Текст</button>
             <button class="btn btn-glass btn-sm" style="flex:1;justify-content:center" onclick="mgAddMask()" title="Добавить маску к выбранному тексту">Маска</button>
@@ -2954,6 +2964,7 @@ function mgRenderLL(){
     rows.push(`<div class="litem${isSel?' sel':''}" onclick="mgSelLayerFull(${l.id})">
       <span style="font-size:10px;opacity:.5;margin-right:4px">T</span>
       <span class="litem-label">${eh(l.text||'(пусто)')}</span>
+      <span class="litem-dup" title="Дублировать" onclick="event.stopPropagation();mgDuplicateLayer(${l.id})">⧉</span>
       <span class="litem-del" onclick="event.stopPropagation();mgDeleteLayer(${l.id})">✕</span>
     </div>`);
     if(l.mask) rows.push(`<div class="litem${isMaskSel?' sel':''}" style="margin-left:18px" onclick="mgSelMaskOf(${l.id})">
@@ -3092,6 +3103,44 @@ function mgAddLayer(){
   S.mg.layers.push(l);
   mgSelLayerFull(l.id); mgRenderLL(); mgRedraw();
   mgHistSnapshot();
+}
+
+// Быстрое добавление слоя с названием (объединение)
+function mgAddTitleLayer(){
+  const c2=S.mg.cvs;
+  const t=(document.getElementById('mgtitle')?.value||'').trim();
+  const l={id:++_mgLid,text:t||'Название',x:c2?c2.width/2:200,y:c2?c2.height*.18:60,
+    size:c2?Math.round(c2.height*.08):50,color:'#ffffff',fontFamily:'',fontFile:'',otFont:null,
+    align:'center',shadow:'soft',opacity:100,lineH:1.2,rot:0,bold:false,italic:false,strike:false,
+    _bw:null,_bh:null};
+  S.mg.layers.push(l);
+  mgSelLayerFull(l.id); mgRenderLL(); mgRedraw(); mgHistSnapshot();
+}
+// Быстрое добавление слоя с автором (объединение)
+function mgAddAuthorLayer(){
+  const c2=S.mg.cvs;
+  const a=(document.getElementById('mgauth')?.value||'').trim();
+  const l={id:++_mgLid,text:a||'Автор',x:c2?c2.width/2:200,y:c2?c2.height*.9:300,
+    size:c2?Math.round(c2.height*.055):34,color:'#ffffff',fontFamily:'',fontFile:'',otFont:null,
+    align:'center',shadow:'soft',opacity:100,lineH:1.2,rot:0,bold:false,italic:false,strike:false,
+    _bw:null,_bh:null};
+  S.mg.layers.push(l);
+  mgSelLayerFull(l.id); mgRenderLL(); mgRedraw(); mgHistSnapshot();
+}
+// Дублирование слоя (объединение)
+function mgDuplicateLayer(id){
+  const src=S.mg.layers.find(l=>l.id===id);
+  if(!src) return;
+  const copy={...src, id:++_mgLid, x:src.x+20, y:src.y+20, mask:undefined, _bw:null, _bh:null};
+  if(src.mask&&src.mask.maskCanvas){
+    const mc=document.createElement('canvas');
+    mc.width=src.mask.maskCanvas.width; mc.height=src.mask.maskCanvas.height;
+    mc.getContext('2d').drawImage(src.mask.maskCanvas,0,0);
+    copy.mask={maskCanvas:mc};
+  }
+  const idx=S.mg.layers.findIndex(l=>l.id===id);
+  S.mg.layers.splice(idx+1,0,copy);
+  mgSelLayerFull(copy.id); mgRenderLL(); mgRedraw(); mgHistSnapshot();
 }
 
 // Инициализируем историю mg при первом показе
@@ -3279,6 +3328,7 @@ function renderLL(){
     rows.push(`<div class="litem${isSel?' sel':''}" onclick="selTextLayer(${l.id})">
       <span style="font-size:10px;opacity:.5;margin-right:4px">T</span>
       <span class="litem-label">${eh(l.text||'(пусто)')}</span>
+      <span class="litem-dup" title="Дублировать" onclick="event.stopPropagation();duplicateLayer(${l.id})">⧉</span>
       <span class="litem-del" onclick="event.stopPropagation();deleteLayer(${l.id})">✕</span>
     </div>`);
     if(l.mask){
@@ -3535,6 +3585,46 @@ const _origAddLayer=addLayer;
 window.addLayer=function(){
   const l=makeLayer(); S.layers.push(l);
   selTextLayer(l.id); renderLL(); redrawMain();
+  histSnapshot();
+};
+
+// Быстрое добавление слоя с названием книги
+window.addTitleLayer=function(){
+  const l=makeLayer();
+  const t=(document.getElementById('mtitle')?.value||'').trim();
+  l.text=t||'Название';
+  l.y=cvs.height*0.18;
+  S.layers.push(l);
+  selTextLayer(l.id); renderLL(); redrawMain();
+  histSnapshot();
+};
+// Быстрое добавление слоя с автором
+window.addAuthorLayer=function(){
+  const l=makeLayer();
+  const a=(document.getElementById('mauthor')?.value||'').trim();
+  l.text=a||'Автор';
+  l.size=Math.round((cvs.height*0.055))||34;
+  l.y=cvs.height*0.9;
+  S.layers.push(l);
+  selTextLayer(l.id); renderLL(); redrawMain();
+  histSnapshot();
+};
+// Дублирование текстового слоя
+window.duplicateLayer=function(id){
+  const src=S.layers.find(l=>l.id===id);
+  if(!src) return;
+  const copy={...src, id:++lid, x:src.x+20, y:src.y+20, mask:undefined, _bw:null, _bh:null};
+  // Копируем маску отдельно (глубоко), если была
+  if(src.mask&&src.mask.maskCanvas){
+    const mc=document.createElement('canvas');
+    mc.width=src.mask.maskCanvas.width; mc.height=src.mask.maskCanvas.height;
+    mc.getContext('2d').drawImage(src.mask.maskCanvas,0,0);
+    copy.mask={maskCanvas:mc};
+  }
+  // Вставляем сразу над оригиналом
+  const idx=S.layers.findIndex(l=>l.id===id);
+  S.layers.splice(idx+1,0,copy);
+  selTextLayer(copy.id); renderLL(); redrawMain();
   histSnapshot();
 };
 
