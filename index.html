@@ -2937,6 +2937,33 @@ function mgDrawHandles(l){
   c3.setLineDash([4,3]);c3.strokeRect(-hw,-hh,hw*2,hh*2);c3.setLineDash([]);
   [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].forEach(([x,y])=>hdot(c3,x,y,'rgba(255,255,255,.9)'));
   hdot(c3,0,-hh-22,'#0a84ff','⟳');
+  // Направляющие при snap
+  if(l._snapH||l._guide){
+    c3.strokeStyle='rgba(10,132,255,.6)';c3.lineWidth=1;c3.setLineDash([4,4]);
+    const g=l._guide;
+    if(g==='cx'||g==='cy'||g==='left'||g==='right'||g==='top'||g==='bottom'){
+      c3.beginPath();
+      if(g==='cx'){
+        c3.moveTo(0,-c2.height);c3.lineTo(0,c2.height);
+      } else if(g==='cy'){
+        c3.moveTo(-c2.width,0);c3.lineTo(c2.width,0);
+      } else if(g==='left'){
+        const ex=-(l.x-(SNAP_MARGIN));
+        c3.moveTo(ex,-c2.height);c3.lineTo(ex,c2.height);
+      } else if(g==='right'){
+        const ex=c2.width-SNAP_MARGIN-l.x;
+        c3.moveTo(ex,-c2.height);c3.lineTo(ex,c2.height);
+      } else if(g==='top'){
+        const ey=-(l.y-SNAP_MARGIN);
+        c3.moveTo(-c2.width,ey);c3.lineTo(c2.width,ey);
+      } else if(g==='bottom'){
+        const ey=c2.height-SNAP_MARGIN-l.y;
+        c3.moveTo(-c2.width,ey);c3.lineTo(c2.width,ey);
+      }
+      c3.stroke();
+    }
+    c3.setLineDash([]);
+  }
   c3.restore();
 }
 
@@ -2984,6 +3011,29 @@ function mgDelMaskOf(lid){
   const l=S.mg.layers.find(x=>x.id===lid); if(l) delete l.mask;
   if(S.mg.selId==='mask:'+lid){S.mg.selId=null;hide('mg-mask-panel');}
   mgRenderLL(); mgRedraw(); mgHistSnapshot();
+}
+
+// Примагничивание для редактора обложки во вкладке Объединение
+// (аналог snapX/snapY, но использует размеры canvas S.mg.cvs)
+function mgSnapX(x, bw){
+  const c=S.mg.cvs; if(!c) return{x,snap:false,guide:null};
+  const half=bw/2+12;
+  const cx=c.width/2;
+  const padL=SNAP_MARGIN, padR=c.width-SNAP_MARGIN;
+  if(Math.abs(x-cx)<SNAP_DIST) return{x:cx,snap:true,guide:'cx'};
+  if(Math.abs((x-half)-padL)<SNAP_DIST) return{x:padL+half,snap:false,guide:'left'};
+  if(Math.abs((x+half)-padR)<SNAP_DIST) return{x:padR-half,snap:false,guide:'right'};
+  return{x,snap:false,guide:null};
+}
+function mgSnapY(y, bh){
+  const c=S.mg.cvs; if(!c) return{y,snap:false,guide:null};
+  const half=bh/2+10;
+  const cy=c.height/2;
+  const padT=SNAP_MARGIN, padB=c.height-SNAP_MARGIN;
+  if(Math.abs(y-cy)<SNAP_DIST) return{y:cy,snap:true,guide:'cy'};
+  if(Math.abs((y-half)-padT)<SNAP_DIST) return{y:padT+half,snap:false,guide:'top'};
+  if(Math.abs((y+half)-padB)<SNAP_DIST) return{y:padB-half,snap:false,guide:'bottom'};
+  return{y,snap:false,guide:null};
 }
 
 // mg canvas events — единый обработчик (текст: move/scale/rotate, маска: рисование)
@@ -3039,7 +3089,12 @@ if(mgCvs2){
     if(!mgDrag) return;
     const{x,y}=mgCxy(e);
     if(mgDrag.t==='mv'){
-      mgDrag.l.x=x-mgDrag.ox; mgDrag.l.y=y-mgDrag.oy;
+      let nx=x-mgDrag.ox, ny=y-mgDrag.oy;
+      const bw=mgDrag.l._bw||0, bh=mgDrag.l._bh||0;
+      const sx=mgSnapX(nx,bw), sy=mgSnapY(ny,bh);
+      mgDrag.l.x=sx.x; mgDrag.l.y=sy.y;
+      mgDrag.l._snapH=sx.snap||sy.snap;
+      mgDrag.l._guide=sx.guide||sy.guide;
     } else if(mgDrag.t==='rot'){
       mgDrag.l.rot=Math.atan2(y-mgDrag.l.y,x-mgDrag.l.x)-mgDrag.a0;
     } else if(mgDrag.t==='sc'){
@@ -3058,7 +3113,7 @@ if(mgCvs2){
 
   function mgUp(){
     if(mgMaskDrawing2){mgMaskDrawing2=false;mgHistSnapshot();return;}
-    if(mgDrag){mgDrag=null;mgHistSnapshot();}
+    if(mgDrag){ if(mgDrag.l){mgDrag.l._snapH=false;mgDrag.l._guide=null;} mgDrag=null;mgHistSnapshot(); mgRedraw(); }
   }
 
   mgCvs2.addEventListener('mousedown',mgDown);
