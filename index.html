@@ -354,6 +354,14 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .fdd-arrow{font-size:10px;color:var(--text3);transition:transform .18s;flex-shrink:0}
 .fdd-trigger.open .fdd-arrow{transform:rotate(180deg)}
 
+
+/* ── СВОИ ШРИФТЫ ── */
+.ufont-add{width:100%;padding:7px 12px;background:rgba(59,130,246,.08);border:1px dashed rgba(59,130,246,.45);border-radius:var(--r-sm);color:var(--text);font-family:inherit;font-size:12px;cursor:pointer;text-align:center;transition:background .18s,border-color .18s}
+.ufont-add:hover{background:rgba(59,130,246,.16);border-color:rgba(59,130,246,.7)}
+.fdd-del{flex-shrink:0;width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:16px;line-height:1;cursor:pointer}
+.fdd-del:hover{background:rgba(239,68,68,.2);color:#fca5a5}
+.fdd-badge{color:#93c5fd}
+
 /* ── DROPDOWN LIST (фикс мобильного скролла) ── */
 .fdd-list{
   position:absolute;top:calc(100% + 4px);left:0;right:0;
@@ -585,18 +593,6 @@ input[type=range]::-moz-range-thumb{
   .nav-pills button{padding:6px 14px;font-size:12px}
   .hlogo{font-size:15px}
 }
-
-/* Kindle page map controls — confined to the export area of each tab. */
-.pages-card{margin:0 0 12px;padding:15px 17px;border:1px solid var(--border-light);border-radius:var(--r-lg);background:var(--card2)}
-.pages-toggle{display:flex;align-items:flex-start;gap:11px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)}
-.pages-toggle input{width:18px;height:18px;flex-shrink:0;margin-top:2px;accent-color:var(--blue)}
-.pages-caption{display:block;font-size:11px;font-weight:400;line-height:1.6;color:var(--text2);margin-top:3px}
-.pages-options{margin-top:13px;padding-top:12px;border-top:1px solid var(--sep);display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pages-options [hidden],.pages-options[hidden],.pages-result[hidden],.pages-report[hidden]{display:none!important}
-.pages-note{grid-column:1/-1;color:var(--text2);font-size:11px;line-height:1.65}
-.pages-result{margin-top:10px;padding:11px 13px;background:rgba(59,130,246,.08);border-radius:var(--r-sm);font-size:12px;line-height:1.65;color:var(--text)}
-.pages-report{margin-top:8px}
-@media(max-width:580px){.pages-options{grid-template-columns:1fr}.pages-card{padding:13px 14px}}
 </style>
 </head>
 <body>
@@ -606,7 +602,7 @@ input[type=range]::-moz-range-thumb{
     <div class="hlogo-icon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAHCklEQVR4nLWXSWxeVxXHf+fe+4Zvsj8Pqe3WSRw7tUtTQCoUSmlRJRQVIbWoZRQSgg1CYseCBVnAggUIsWBRFiAkEAsEUtUlgyAqrDoqpUG0gYammZx4jv3Nb7iHxfvs2Mlnt6Lifjrfe+++4fzvGf7nXBkav1vZdyiqCiioB/Vo/1ic9++hxYEDPrXPMO/2QUEGTW7/FZciIAOe+98BCGBQVTKfbmvZo9RrVlyLkKU9fJ7sRvdeAYBqTugi6qUJVD0+6wIeMQ6AUlADn+HzHvXxWUrVqcJamheuei8AjAi9rM381Pv51qNPg4ZUR46DhKTdDbrJJk8+8E2m73wINTGf/OzTLDx4ilZnHRvVMK5UxMwBww2cFcFnKXHtEI985sfkmxnlqMzEoXuZ+8S3efsfvycOOyxeOktoh7jv5PdJnv8lisGqZap6mNr0p1hbf4PW6itIUNnXGgdYwAOWkbEFWhogVhmtTNLLmhw+9iGe+OpPmJl/nG6nTSdtUCrX6WbKB2bex7OnXuXx2a+QaGHFA6080ACAV8Ua4d4TR6iMOZqdBqPlKbIsw4hHpEklLpHnGWozypURxMT4bINqNSYkw7oKysHhOABAP/dVQZQwNKQ+oZWtMzV8FMXT6SZcfPsaLovp5R3SvEccj2BcwMa1FS6+lXJxdREXlt9BPZgdIumLbhOKKHmWs3h1g/WVVVabVxmr3kmWpdQqJWbmJpm4Y5p2b4teu0kQVclSRdw6E9MBo7ECDpGDE82oFiveFigYTvost7bapdXMWW9dY3p0njAYIskMyysthqMJcukiJqQ2PI1xJYwmjNdjYhGCqIqY8MBMkNrY7E3+1P6pFnk+Pfsox+97jKXrl5GtK4wNHWPJJ0ieUKqNYtsJjc03MSOHMSpgFNveYn78BP+5do4bpsXShb+ytfYmxoU3v78HwOjMbQB02x1eSboNnHOocaRZmwADYlCfoijGhJCn/XcAY+nlCaGLcGLf0QVuOz+3Ve8UFVVEM+LA4n0KeUoQVPGaolkHcSFiIvA5uGhPnofG4FVRn4CNOSgQ3V7/3AIgqGKqR3HhEJq2SVfPYKI67o6PkrcWyTbPIzZCkwbiSoCgeY944kGC4eNkjYv0ll4Asw8ABcOu8rojKOp7VO//LqW5L2LLdyFhFc27lI9/CVc9QlBfIJp6GMRQmfs8qFKZ+wImqBBPfpzOlT8RDM9TOfYkPmmAuL4ldonIXgCqitKv+QhiHM1Xf0DjtZ/SvfRHAGx5ku7V0yRLL1CaPomNxygd+TQghENziA3Ap6AQ1gorGBP2Vd7+25OGaN8F6sGEiHGEd3yE8uxjuMo0YBAxuNoM9Q9/j2T5ZcSWIeuCpuAz8DnGVph85Fcka6/RWTyNCYcRVUTMXkFuJSK/439EEGNxw3OIqxU+ExATUr//FL3ll2md/x02rBeRLgLeQ54QhIfoLr+IMRG1I0+iaQMxDsHsEkHE3ArgZj7gc7R3g/a/fk3rzWfImheLF8WyeeaHNF7/OSYcwqdbxbyCeI/mXUSFrXM/I67NUx7/GORdjLgBFjC4QeRQRHMXzTu4oTls5S5MPEaycgafNshaVzBBDXERaeMtfHuZ2uyX8b0baNZEkwbTj/wCG4xw+bnPYaPxIqt2Sk+/RMl+5ViKjiZZepF46mGiyYcwroxmLbKtC0Xu41GfQtZh4+yPEDF0rj+HSID4FmFlgkunn0DTRhGEIv2Vy14rVKrjg1tZEVz1MCYaJVk7WwShDUg3zmFdBYzBBMPYYAgbDJNunSdrX8bYMqXRDxIP3U1v83WS5hVE7GAeQAd0RCJo1iWoL1A6fJLOpT9gghrx1MPk7SWMLSOAq9xF1rhMff7r9FZeQrxn7J5vsHXhGVw0TFCZICzV0Txh7d+/wUV1FL9bN+xyyh7/ox4JKqjP8Gkbn26BjeguPU9YX8BVDyPi6Fz9G3nrKlsXfktcvwdjS4wcewrrSlTHT1AeXaCz8U9MUOqH9l4S2j8G0MJXNgQ8+AwRiy1NIq6E5kmR70GIjcYxtkxYm6G1+BfwLVxUpzw6T9ZZobP+BiLuVg7cWezAjqjIgoS8s4KYABOPo2mT2sLX6C2/hO+uo3m3WIEtY2xEa/HPjMw+RZ408WmTtfPPsnn5NNMPfAdjo6JN36O6kNtjQBWxEVnjIq52lGD0PnrXX8BnLdIb5+itvIIrT5GqYFyV3voZxFg6q6+wnvdIW1exNiLrrNBc+Tt50sDYkCzvIQO2bvtngWqxSrZpOYS8W1Q91YLJjC0o1jiMBGjexZi4yGKfY10Jn/cKVhXHoL3j/gAAtpuJfnu23VzIdmkRQbAYKVi9ANR/T6Tf1slAxdtj8MZkxwq39HL9GrELITustgO0P7ej8+Ad87veHf+/xn8BBsxHX9rmqMwAAAAASUVORK5CYII=" alt="EPUB Editor"/></div>
     EPUB Editor
   </div>
-  <span class="hbadge" title="Карта страниц · версия 1.0.0">WEB · PAGES 1.0</span>
+  <span class="hbadge">WEB</span>
 </header>
 
 <div class="nav-wrap">
@@ -768,6 +764,7 @@ input[type=range]::-moz-range-thumb{
               <div id="fddItems"></div>
             </div>
             <div class="font-style-scroll" id="pstyles"></div>
+            <button type="button" class="ufont-add" onclick="pickUserFonts()">＋ Свой шрифт (.ttf / .otf / .woff / .zip)</button>
           </div>
 
           <!-- Bold / Italic / Strike -->
@@ -841,18 +838,6 @@ input[type=range]::-moz-range-thumb{
 
   <!-- Сохранение -->
   <div id="ssave" style="display:none">
-    <div class="pages-card">
-      <label class="pages-toggle" for="ed-pages-enabled">
-        <input type="checkbox" id="ed-pages-enabled" onchange="updatePageUi('ed')"/>
-        <span>Карта страниц для Kindle<span class="pages-caption">Для отправки EPUB через Send to Kindle, без кабеля</span></span>
-      </label>
-      <div class="pages-options" id="ed-pages-options" hidden>
-        <div class="fg"><label class="flabel" for="ed-pages-mode">Количество страниц</label><select id="ed-pages-mode" onchange="updatePageUi('ed')"><option value="auto">Автоматически · ≈ 1 800 знаков</option><option value="manual">Задать вручную</option></select></div>
-        <div class="fg" id="ed-pages-count-wrap" hidden><label class="flabel" for="ed-pages-count">Всего условных страниц</label><input type="number" id="ed-pages-count" min="1" max="10000" step="1" inputmode="numeric" value="500" disabled/></div>
-        <div class="fg"><label class="flabel" for="ed-pages-existing">Если карта уже есть</label><select id="ed-pages-existing"><option value="keep">Сохранить существующую</option><option value="replace">Пересчитать карту</option></select></div>
-        <p class="pages-note">Фиксированная нумерация: размер шрифта не меняет число страниц. Новые разрывы текста на экраны не добавляются. Существующая карта не заменяется без выбора «Пересчитать карту».</p>
-      </div>
-    </div>
     <div class="bgrp">
       <button class="btn btn-blue" onclick="saveEpub()" id="bsave">
         <span>Сохранить EPUB</span><div class="ld" id="sload"></div>
@@ -861,8 +846,6 @@ input[type=range]::-moz-range-thumb{
       <button class="btn btn-glass" onclick="resetEd()">Сбросить</button>
     </div>
     <div class="pbar" id="spbar"><div class="pfill" id="spfill"></div></div>
-    <div class="pages-result" id="ed-pages-result" role="status" aria-live="polite" hidden></div>
-    <button type="button" class="btn btn-glass btn-sm pages-report" id="ed-pages-report" onclick="downloadPageReport('ed')" hidden>Скачать отчёт о карте</button>
   </div>
 </div>
 
@@ -996,6 +979,7 @@ input[type=range]::-moz-range-thumb{
               <div id="mg-fddItems"></div>
             </div>
             <div class="font-style-scroll" id="mg-pstyles"></div>
+            <button type="button" class="ufont-add" onclick="pickUserFonts()">＋ Свой шрифт (.ttf / .otf / .woff / .zip)</button>
           </div>
           <div class="pg2" style="margin-bottom:8px">
             <div class="pg"><div class="pg-label">Цвет текста</div><input type="color" id="mg-pcolor" style="height:36px" oninput="mgUpd('color',this.value)"/></div>
@@ -1065,25 +1049,11 @@ input[type=range]::-moz-range-thumb{
 
   <!-- Кнопка объединить -->
   <div id="smbtn" style="display:none">
-    <div class="pages-card">
-      <label class="pages-toggle" for="mg-pages-enabled">
-        <input type="checkbox" id="mg-pages-enabled" onchange="updatePageUi('mg')"/>
-        <span>Карта страниц для Kindle<span class="pages-caption">Для отправки EPUB через Send to Kindle, без кабеля</span></span>
-      </label>
-      <div class="pages-options" id="mg-pages-options" hidden>
-        <div class="fg"><label class="flabel" for="mg-pages-mode">Количество страниц</label><select id="mg-pages-mode" onchange="updatePageUi('mg')"><option value="auto">Автоматически · ≈ 1 800 знаков</option><option value="manual">Задать вручную</option></select></div>
-        <div class="fg" id="mg-pages-count-wrap" hidden><label class="flabel" for="mg-pages-count">Всего условных страниц</label><input type="number" id="mg-pages-count" min="1" max="10000" step="1" inputmode="numeric" value="500" disabled/></div>
-        
-        <p class="pages-note">Фиксированная нумерация: размер шрифта не меняет число страниц. Новые разрывы текста на экраны не добавляются. Создаётся одна сквозная карта всей антологии, в выбранном порядке книг. Карты отдельных книг заменяются в итоговой копии.</p>
-      </div>
-    </div>
     <div class="bgrp">
       <button class="btn btn-blue" onclick="execMerge()" id="bmerge"><span>Объединить</span><div class="ld" id="mload"></div></button>
       <button class="btn btn-glass" onclick="resetMg()">Сбросить</button>
     </div>
     <div class="pbar" id="mpbar"><div class="pfill" id="mpfill"></div></div>
-    <div class="pages-result" id="mg-pages-result" role="status" aria-live="polite" hidden></div>
-    <button type="button" class="btn btn-glass btn-sm pages-report" id="mg-pages-report" onclick="downloadPageReport('mg')" hidden>Скачать отчёт о карте</button>
   </div>
 </div>
 
@@ -1129,15 +1099,190 @@ async function loadFontData(){
     // Загружаем манифест чанков
     const mr = await tryFetch('static/fonts/chunks/manifest.json');
     if(mr) CHUNK_MANIFEST = await mr.json();
-    buildFontDropdown();
     console.log('Font metadata loaded:', Object.keys(FONT_DATA).length, 'families');
   }catch(e){
     console.warn('Font metadata unavailable:', e.message);
-    const container = document.getElementById('fddItems');
-    if(container) container.innerHTML =
-      '<div style="padding:12px;font-size:11px;color:rgba(245,245,247,.4);text-align:center">'+
-      'Шрифты недоступны.<br>Папка static/fonts/ должна быть в репозитории GitHub.</div>';
   }
+  // Свои шрифты (IndexedDB) подгружаем в любом случае
+  try{ await loadUserFonts(); }catch(e){ console.warn('User fonts unavailable:', e.message); }
+  buildFontDropdown();
+  if(!Object.keys(FONT_DATA).length){
+    const container = document.getElementById('fddItems');
+    if(container) container.insertAdjacentHTML('beforeend',
+      '<div style="padding:12px;font-size:11px;color:rgba(245,245,247,.4);text-align:center">'+
+      'Встроенные шрифты недоступны.<br>Добавьте свои кнопкой «＋ Свой шрифт».</div>');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// СВОИ ШРИФТЫ — хранятся в IndexedDB браузера
+// ═══════════════════════════════════════════════
+const USER_FAMILIES = new Set();     // имена семейств, добавленных пользователем
+const UDB_NAME = 'epub-editor-fonts', UDB_STORE = 'fonts';
+let _udb = null;
+
+function udbOpen(){
+  if(_udb) return _udb;
+  _udb = new Promise((res, rej)=>{
+    if(!window.indexedDB){ rej(new Error('IndexedDB недоступна')); return; }
+    const rq = indexedDB.open(UDB_NAME, 1);
+    rq.onupgradeneeded = ()=>{ rq.result.createObjectStore(UDB_STORE, {keyPath:'file'}); };
+    rq.onsuccess = ()=>res(rq.result);
+    rq.onerror = ()=>rej(rq.error);
+  });
+  return _udb;
+}
+async function udbAll(){
+  const db = await udbOpen();
+  return new Promise((res, rej)=>{
+    const rq = db.transaction(UDB_STORE).objectStore(UDB_STORE).getAll();
+    rq.onsuccess = ()=>res(rq.result || []);
+    rq.onerror = ()=>rej(rq.error);
+  });
+}
+async function udbPut(rec){
+  const db = await udbOpen();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(UDB_STORE, 'readwrite');
+    tx.objectStore(UDB_STORE).put(rec);
+    tx.oncomplete = ()=>res();
+    tx.onerror = ()=>rej(tx.error);
+    tx.onabort = ()=>rej(tx.error || new Error('Не хватило места в хранилище браузера'));
+  });
+}
+async function udbDelete(file){
+  const db = await udbOpen();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction(UDB_STORE, 'readwrite');
+    tx.objectStore(UDB_STORE).delete(file);
+    tx.oncomplete = ()=>res();
+    tx.onerror = ()=>rej(tx.error);
+  });
+}
+
+function registerUserFont(rec){
+  const styles = FONT_DATA[rec.family] || (FONT_DATA[rec.family] = []);
+  const ex = styles.find(x=>x.file===rec.file);
+  if(ex) ex.style = rec.style; else styles.push({file:rec.file, style:rec.style});
+  USER_FAMILIES.add(rec.family);
+  B64_CACHE[rec.file] = rec.b64;
+  delete FONT_CACHE[rec.file];
+  delete PREVIEW_CACHE[rec.file];
+}
+
+async function loadUserFonts(){
+  const recs = await udbAll();
+  recs.sort((a,b)=>a.family.localeCompare(b.family)||a.added-b.added);
+  for(const rec of recs) registerUserFont(rec);
+  if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+}
+
+function sortedFamilies(){
+  const all = Object.keys(FONT_DATA);
+  const mine = all.filter(f=>USER_FAMILIES.has(f)).sort();
+  const rest = all.filter(f=>!USER_FAMILIES.has(f)).sort();
+  return mine.concat(rest);
+}
+
+function abToB64(buf){
+  const u8 = new Uint8Array(buf); let bin = '';
+  for(let i=0;i<u8.length;i+=0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i+0x8000));
+  return btoa(bin);
+}
+
+function otName(font, key){
+  const n = font.names || {};
+  const o = n[key] || (n.windows && n.windows[key]) || (n.unicode && n.unicode[key]) || (n.macintosh && n.macintosh[key]);
+  if(!o) return '';
+  return (o.en || o[Object.keys(o)[0]] || '').toString().trim();
+}
+
+async function addUserFontBuffer(buf, fileName){
+  const font = opentype.parse(buf);           // бросит ошибку, если это не шрифт
+  const base = fileName.replace(/\.[^.]+$/, '');
+  let family = otName(font,'preferredFamily') || otName(font,'fontFamily') || base;
+  let style  = otName(font,'preferredSubfamily') || otName(font,'fontSubfamily') || 'Regular';
+  // не смешиваем со встроенными семействами
+  if(FONT_DATA[family] && !USER_FAMILIES.has(family)) family += ' (мой)';
+  const file = 'user__' + fileName;
+  const styles = FONT_DATA[family] || [];
+  if(styles.some(x=>x.style===style && x.file!==file)) style += ' ' + (styles.length+1);
+  const rec = {file, family, style, b64: abToB64(buf), added: Date.now()};
+  await udbPut(rec);
+  registerUserFont(rec);
+  return family;
+}
+
+function pickUserFonts(){
+  let inp = document.getElementById('userFontInput');
+  if(!inp){
+    inp = document.createElement('input');
+    inp.type = 'file'; inp.id = 'userFontInput'; inp.multiple = true;
+    inp.accept = '.ttf,.otf,.woff,.zip,font/ttf,font/otf,font/woff,application/zip';
+    inp.style.display = 'none';
+    inp.addEventListener('change', ()=>{ const fl = [...inp.files]; inp.value = ''; if(fl.length) addUserFonts(fl); });
+    document.body.appendChild(inp);
+  }
+  inp.click();
+}
+
+async function addUserFonts(fileList){
+  toast('Добавляю шрифты…');
+  let ok = 0, fail = 0, lastFam = '';
+  const handle = async (buf, name)=>{
+    try{ lastFam = await addUserFontBuffer(buf, name); ok++; }
+    catch(e){ console.warn('Шрифт не добавлен:', name, e.message); fail++; }
+  };
+  for(const f of fileList){
+    try{
+      if(/\.zip$/i.test(f.name)){
+        const zip = await JSZip.loadAsync(await f.arrayBuffer());
+        for(const ent of Object.values(zip.files)){
+          if(ent.dir || !/\.(ttf|otf|woff)$/i.test(ent.name) || /(^|\/)__MACOSX\//.test(ent.name) || /(^|\/)\._/.test(ent.name)) continue;
+          await handle(await ent.async('arraybuffer'), ent.name.split('/').pop());
+        }
+      } else if(/\.(ttf|otf|woff)$/i.test(f.name)){
+        await handle(await f.arrayBuffer(), f.name);
+      } else { fail++; }
+    }catch(e){ console.warn(e); fail++; }
+  }
+  refreshFontLists();
+  if(ok) toast('Добавлено шрифтов: ' + ok + (fail ? ' (не удалось: ' + fail + ')' : '') + (ok===1 && lastFam ? ' — «' + lastFam + '»' : ''), fail ? '' : 'ok');
+  else toast('Не удалось добавить: нужны файлы .ttf, .otf или .woff (woff2 не поддерживается)', 'err');
+}
+
+async function deleteUserFamily(fam){
+  if(!USER_FAMILIES.has(fam)) return;
+  if(!confirm('Удалить свой шрифт «' + fam + '»?')) return;
+  for(const st of (FONT_DATA[fam]||[])){
+    try{ await udbDelete(st.file); }catch(e){}
+    delete B64_CACHE[st.file]; delete FONT_CACHE[st.file]; delete PREVIEW_CACHE[st.file];
+  }
+  delete FONT_DATA[fam]; USER_FAMILIES.delete(fam);
+  refreshFontLists();
+  toast('Шрифт удалён', 'ok');
+}
+
+function refreshFontLists(){
+  buildFontDropdown();
+  const mgItems = document.getElementById('mg-fddItems');
+  if(mgItems && mgItems.children.length) buildMgFontDropdown();
+  // если список сейчас открыт — подключаем превью новых пунктов
+  [['fddList', typeof _fddOpen!=='undefined' && _fddOpen], ['mg-fddList', typeof _mgFddOpen!=='undefined' && _mgFddOpen]].forEach(([id, open])=>{
+    const list = document.getElementById(id);
+    if(!open || !list) return;
+    const obs = getPreviewObserver(list);
+    list.querySelectorAll('[data-pending-observe="1"]').forEach(el=>{ el.dataset.pendingObserve='0'; obs.observe(el); });
+  });
+}
+
+function addUserFontControls(div, fam, stylesDiv, nStyles){
+  if(!USER_FAMILIES.has(fam)) return;
+  stylesDiv.innerHTML = '<span class="fdd-badge">мой шрифт</span>' + (nStyles > 1 ? ' · ' + nStyles + ' начертаний' : '');
+  const del = document.createElement('button');
+  del.type = 'button'; del.className = 'fdd-del'; del.title = 'Удалить шрифт'; del.textContent = '×';
+  del.addEventListener('click', e=>{ e.stopPropagation(); deleteUserFamily(fam); });
+  div.appendChild(del);
 }
 
 // Загружаем чанк содержащий нужный файл шрифта
@@ -1212,7 +1357,7 @@ function buildFontDropdown(){
   container.innerHTML = '';
   const noFont = makeFddItem('', '— Без шрифта —', [], null);
   container.appendChild(noFont);
-  for(const fam of Object.keys(FONT_DATA).sort()){
+  for(const fam of sortedFamilies()){
     const styles = FONT_DATA[fam]||[];
     const item = makeFddItem(fam, fam, styles, styles[0]?.file||null);
     container.appendChild(item);
@@ -1249,6 +1394,7 @@ function makeFddItem(fam, label, styles, previewFile){
   stylesDiv.textContent = styles.length > 1 ? styles.length + ' начертаний' : '';
   meta.appendChild(nameDiv); meta.appendChild(stylesDiv);
   div.appendChild(cvPreview); div.appendChild(meta);
+  addUserFontControls(div, fam, stylesDiv, styles.length);
   // Превью рисуем лениво через IntersectionObserver (экономим ресурсы на мобильном)
   if(fam && previewFile){
     cvPreview.dataset.previewFile = previewFile;
@@ -1578,14 +1724,12 @@ async function findOpf(zip){
 function opfDirOf(p){const a=p.split('/');a.pop();return a.join('/');}
 function parseMeta(d){return{title:d.querySelector('title')?.textContent.trim()||'',author:d.querySelector('creator')?.textContent.trim()||''};}
 function findCoverInfo(od,dir){
-  const P=CrafterPages,items=P.list(od,'item',P.NS.o);
-  const mc=P.list(od,'meta',P.NS.o).find(e=>e.getAttribute('name')==='cover');
-  const ci=items.find(e=>e.getAttribute('id')===mc?.getAttribute('content')) || items.find(e=>P.tokens(e.getAttribute('properties')).includes('cover-image'));
-  if(!ci)return null;
-  const h=ci.getAttribute('href'),r=P.resolve((dir?dir+'/':'')+'package.opf',h);
-  return r?{pathInZip:r.path,itemId:ci.getAttribute('id'),href:h}:null;
+  const mc=od.querySelector('meta[name="cover"]');
+  if(mc){const id=mc.getAttribute('content'),it=od.querySelector(`item[id="${id}"]`);if(it){const h=it.getAttribute('href');return{pathInZip:dir?`${dir}/${h}`:h,itemId:id,href:h};}}
+  const ci=od.querySelector('item[properties~="cover-image"]');
+  if(ci){const h=ci.getAttribute('href');return{pathInZip:dir?`${dir}/${h}`:h,itemId:ci.getAttribute('id'),href:h};}
+  return null;
 }
-
 function setOrCreate(doc,tag,val){
   if(!val) return;
   const NS='http://purl.org/dc/elements/1.1/';
@@ -1600,7 +1744,7 @@ function setOrCreate(doc,tag,val){
 // ═══════════════════════════════════════════════
 async function loadEpub(files){
   const f=files[0];
-  if(!f||!/\.epub$/i.test(f.name)){toast('Выберите .epub файл','err');return;}
+  if(!f||!f.name.endsWith('.epub')){toast('Выберите .epub файл','err');return;}
   try{
     const ab=await f.arrayBuffer();
     const zip=await JSZip.loadAsync(ab);
@@ -1613,12 +1757,11 @@ async function loadEpub(files){
     S.zip=zip;S.opfPath=op;S.fname=f.name;
     S.coverPathInZip=covInfo?covInfo.pathInZip:null;
     S.coverItemId=covInfo?covInfo.itemId:null;
-    S.rawImg=null;S.croppedImg=null;S._coverImageChanged=false;
-    setPageReport('ed',null);
+    S.rawImg=null;S.croppedImg=null;
     document.getElementById('ebadges').innerHTML=`
-      <div class="badge">Файл: <span>${eh(f.name)}</span></div>
-      <div class="badge">Название: <span>${eh(meta.title||'—')}</span></div>
-      <div class="badge">Автор: <span>${eh(meta.author||'—')}</span></div>`;
+      <div class="badge">Файл: <span>${f.name}</span></div>
+      <div class="badge">Название: <span>${meta.title||'—'}</span></div>
+      <div class="badge">Автор: <span>${meta.author||'—'}</span></div>`;
     show('emeta');
     document.getElementById('mtitle').value=meta.title;
     document.getElementById('mauthor').value=meta.author;
@@ -1715,7 +1858,7 @@ function exitCropMode(){
 
 document.getElementById('cfile').addEventListener('change',async function(){
   const f=this.files[0];if(!f) return;
-  S.rawImg=await createImageBitmap(f);S._coverImageChanged=true;
+  S.rawImg=await createImageBitmap(f);
   S.croppedImg=null;
   document.getElementById('bcrop').style.display='inline-flex';
   initCanvas();
@@ -2134,35 +2277,48 @@ function togStyle(s){
 // ═══════════════════════════════════════════════
 async function saveEpub(){
   if(!S.zip){toast('Сначала загрузите файл','err');return;}
-  setLd('sload','bsave',true);startPb('spbar','spfill');setPageReport('ed',null);
+  setLd('sload','bsave',true);startPb('spbar','spfill');
   try{
-    const options=getPageOptions('ed'),P=CrafterPages;
-    const zip=await P.cloneZip(S.zip);
-    const od=P.parse(await zip.file(S.opfPath).async('string'),S.opfPath);
+    const zip=S.zip;
+    const opfXml=await zip.file(S.opfPath).async('string');
+    const od=new DOMParser().parseFromString(opfXml,'application/xml');
     const title=document.getElementById('mtitle').value.trim();
     const author=document.getElementById('mauthor').value.trim();
-    setOrCreate(od,'title',title);setOrCreate(od,'creator',author);
+    setOrCreate(od,'title',title);
+    setOrCreate(od,'creator',author);
+
+    // Рендерим финальную обложку в полном разрешении исходника
     const src=S.croppedImg||S.rawImg;
-    // A page-map-only edit must not re-encode an untouched source cover.
-    if(S._coverImageChanged||S.croppedImg||S.layers.length){
+    if(src){
       const blob=await renderFinalWithMasks(src);
-      if(blob)await crafterStoreCover(zip,od,S.opfPath,blob,S.coverItemId);
+      if(blob){
+        const dir=opfDirOf(S.opfPath);
+        let ch=null;
+        if(S.coverItemId){
+          const it=od.querySelector(`item[id="${S.coverItemId}"]`);
+          if(it){ch=it.getAttribute('href').replace(/\.(png|webp|gif|bmp|jpeg)$/i,'.jpg');if(!ch.endsWith('.jpg'))ch+='.jpg';it.setAttribute('href',ch);it.setAttribute('media-type','image/jpeg');}
+        }
+        if(!ch){
+          ch='cover.jpg';
+          const manifest=od.querySelector('manifest');
+          if(manifest){const ni=od.createElementNS('http://www.idpf.org/2007/opf','item');ni.setAttribute('id','cover-image');ni.setAttribute('href',ch);ni.setAttribute('media-type','image/jpeg');ni.setAttribute('properties','cover-image');manifest.appendChild(ni);S.coverItemId='cover-image';}
+          const metadata=od.querySelector('metadata');
+          if(metadata){let mc=od.querySelector('meta[name="cover"]');if(!mc){mc=od.createElementNS('http://www.idpf.org/2007/opf','meta');mc.setAttribute('name','cover');metadata.appendChild(mc);}mc.setAttribute('content','cover-image');}
+        }
+        zip.file(dir?`${dir}/${ch}`:ch, await blob.arrayBuffer());
+        S.coverPathInZip=dir?`${dir}/${ch}`:ch;
+      }
     }
-    zip.file(S.opfPath,P.serialize(od),{createFolders:false});
-    document.getElementById('spfill').style.width='20%';
-    let report={pages:0,repairs:[],warnings:[]};
-    if(options.enabled){
-      toast('Создаю карту страниц…');report=await P.apply(zip,S.opfPath,options);
-    }else{
-      const book=await P.read(zip,S.opfPath);P.syncMetadata(book);await P.flush(book);
-    }
+
+    zip.file(S.opfPath, new XMLSerializer().serializeToString(od));
     const out=await zip.generateAsync(
       {type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE',compressionOptions:{level:6}},
-      m=>{document.getElementById('spfill').style.width=(30+Math.round(m.percent*.7))+'%';}
+      m=>{document.getElementById('spfill').style.width=Math.round(m.percent)+'%';}
     );
-    const t=safeName(title)||'epub',a=safeName(author);
-    dl(out,a?`${t} - ${a}.epub`:`${t}.epub`);setPageReport('ed',report);
-    toast(report.pages?'EPUB сохранён. Страниц: '+report.pages:'Файл сохранён!','ok');
+    const t=safeName(title)||'epub';
+    const a=safeName(author);
+    dl(out, a?`${t} - ${a}.epub`:`${t}.epub`);
+    toast('Файл сохранён!','ok');
   }catch(e){toast('Ошибка: '+e.message,'err');console.error(e);}
   finally{setLd('sload','bsave',false);stopPb('spbar','spfill');}
 }
@@ -2210,7 +2366,6 @@ async function renderFinal(srcBitmap){
 }
 
 function resetEd(){
-  S._coverImageChanged=false;clearPageUi('ed');
   S.zip=null;S.opfPath=null;S.fname=null;S.coverPathInZip=null;S.coverItemId=null;
   S.rawImg=null;S.croppedImg=null;S.layers=[];S.selId=null;
   hide('emeta');hide('smeta');hide('scover');hide('ssave');hide('ppanel');
@@ -2225,7 +2380,7 @@ function resetEd(){
 
 // Добавляем файлы (по одному или несколько)
 async function loadMergeFiles(files){
-  const eps=Array.from(files).filter(f=>/\.epub$/i.test(f.name));
+  const eps=Array.from(files).filter(f=>f.name.endsWith('.epub'));
   if(!eps.length){toast('Нет .epub файлов','err');return;}
   let added=0;
   for(const f of eps){
@@ -2515,7 +2670,7 @@ function buildMgFontDropdown(){
   const container=document.getElementById('mg-fddItems'); if(!container) return;
   container.innerHTML='';
   const noFont=makeFddItemFor(container,'','— Без шрифта —',[],null,true);
-  for(const fam of Object.keys(FONT_DATA).sort()){
+  for(const fam of sortedFamilies()){
     const styles=FONT_DATA[fam]||[];
     makeFddItemFor(container,fam,fam,styles,styles[0]?.file||null,true);
   }
@@ -2537,6 +2692,7 @@ function makeFddItemFor(container,fam,label,styles,previewFile,isMg){
   const sd=document.createElement('div'); sd.className='fdd-styles'; sd.textContent=styles.length>1?styles.length+' начертаний':'';
   meta.appendChild(nd); meta.appendChild(sd);
   div.appendChild(cvP); div.appendChild(meta);
+  addUserFontControls(div, fam, sd, styles.length);
   if(fam&&previewFile){
     cvP.dataset.previewFile=previewFile;
     cvP.dataset.previewText=fam;
@@ -2673,109 +2829,96 @@ async function mgRenderFinal(){
   return new Promise(res=>fc.toBlob(res,'image/jpeg',.95));
 }
 
-/* Merge without flattening/renaming a book's internal directory structure.
- * Each source lives under books/book_NNN/<original ZIP path>, so its relative
- * images, stylesheets, footnotes and cross-chapter links keep their targets.
- */
 async function execMerge(){
   if(S.mg.files.length<2){toast('Для объединения нужно минимум 2 книги','err');return;}
-  setLd('mload','bmerge',true);startPb('mpbar','mpfill');setPageReport('mg',null);
+  setLd('mload','bmerge',true);startPb('mpbar','mpfill');
   try{
-    const options=getPageOptions('mg'),P=CrafterPages;
-    const T=document.getElementById('mgtitle').value.trim()||'Объединённая книга';
-    const A=document.getElementById('mgauth').value.trim();
-    let FN=document.getElementById('mgfile').value.trim()||'merged.epub';if(!/\.epub$/i.test(FN))FN+='.epub';
-    const oz=new JSZip(),opfPath='OEBPS/content.opf',navPath='OEBPS/nav.xhtml',ncxPath='OEBPS/toc.ncx',uid=P.guid();
-    oz.file('mimetype','application/epub+zip',{compression:'STORE',createFolders:false});
-    oz.file('META-INF/container.xml','<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',{createFolders:false});
-    const opf=P.parse('<package xmlns="'+P.NS.o+'" xmlns:dc="'+P.NS.d+'" version="3.0" unique-identifier="BookId"><metadata/><manifest/><spine toc="ncx"/></package>','new OPF');
-    const md=P.first(opf,'metadata',P.NS.o),manifest=P.first(opf,'manifest',P.NS.o),spine=P.first(opf,'spine',P.NS.o);
-    md.appendChild(P.element(opf,P.NS.d,'dc:identifier',{id:'BookId'},uid));
-    md.appendChild(P.element(opf,P.NS.d,'dc:title',{},T));md.appendChild(P.element(opf,P.NS.d,'dc:creator',{},A));
-    const tree=[],repairs=[],sourceSummary=[];let lang='ru',fallbackCoverId=null;
-    function addItem(id,path,type,props=''){
-      const e=P.element(opf,P.NS.o,'item',{id,href:P.rel(opfPath,path),'media-type':type});
-      if(props)e.setAttribute('properties',props);manifest.appendChild(e);return e;
-    }
-    for(let index=0;index<S.mg.files.length;index++){
-      const input=S.mg.files[index],z=await P.cloneZip(input.zip),book=await P.read(z,input.opfPath);
-      if(z.file('META-INF/encryption.xml'))throw new Error('«'+book.title+'»: объединение зашифрованных EPUB/обфусцированных шрифтов в этой версии не поддерживается. Исходник не изменён.');
-      if(book.items.some(it=>it.hasAttribute('media-overlay')) || P.list(book.metadata,'meta',P.NS.o).some(e=>e.getAttribute('property')==='rendition:layout'&&e.textContent.trim()==='pre-paginated'))
-        throw new Error('«'+book.title+'»: объединение фиксированного макета или EPUB с синхронизированным аудио не поддерживается.');
-      if(index===0)lang=book.language;
-      await P.repairLinks(book);await crafterRelativeRoots(book);await P.flush(book);
-      repairs.push(...book.repairs.map(r=>({book:book.title,...r})));
-      const prefix='OEBPS/books/book_'+String(index+1).padStart(3,'0')+'/',ids=new Map(),copied=new Set();
-      for(const it of book.items){
-        if(it.getAttribute('media-type')==='application/x-dtbncx+xml')continue;
-        ids.set(it.getAttribute('id'),'b'+(index+1)+'_'+it.getAttribute('id'));
-      }
-      const coverMeta=P.list(book.metadata,'meta',P.NS.o).find(e=>e.getAttribute('name')==='cover')?.getAttribute('content');
-      for(const it of book.items){
-        const oldId=it.getAttribute('id'),id=ids.get(oldId);if(!id)continue;
-        const r=P.resolve(book.opfPath,it.getAttribute('href'));
-        if(!r)throw new Error('Внешний ресурс в manifest не поддерживается: '+it.getAttribute('href'));
-        const file=z.file(r.path);if(!file)throw new Error('В исходной книге отсутствует ресурс: '+r.path);
-        const path=prefix+r.path,mt=it.getAttribute('media-type');
-        if(!copied.has(path)){oz.file(path,await file.async('uint8array'),{createFolders:false});copied.add(path);}
-        const props=P.tokens(it.getAttribute('properties')).filter(t=>!['nav','cover-image'].includes(t));
-        const ni=addItem(id,path,mt,props.join(' '));
-        for(const attr of ['fallback'])if(it.hasAttribute(attr)){
-          const ref=ids.get(it.getAttribute(attr));if(!ref)throw new Error('Не найден fallback: '+it.getAttribute(attr));ni.setAttribute(attr,ref);
+    const T=document.getElementById('mgtitle').value||'Объединённая книга';
+    const A=document.getElementById('mgauth').value||'';
+    const FN=document.getElementById('mgfile').value||'merged.epub';
+    const oz=new JSZip();
+    oz.file('mimetype','application/epub+zip',{compression:'STORE'});
+    oz.file('META-INF/container.xml','<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+    const mf={},sp=[],tc=[];
+    let ci=0,ii=0,csi=0,fi=0;
+    for(const bk of S.mg.files){
+      const{zip,opfPath:op,opfDoc:od,meta}=bk;
+      const dir=opfDirOf(op);const hm={};
+      for(const it of Array.from(od.querySelectorAll('manifest item'))){
+        const id=it.getAttribute('id')||'',href=it.getAttribute('href')||'';
+        const mt=it.getAttribute('media-type')||'',props=it.getAttribute('properties')||'';
+        if(mt==='application/x-dtbncx+xml'||props.includes('nav')) continue;
+        const sf=zip.file(dir?`${dir}/${href}`:href)||zip.file(href);if(!sf) continue;
+        const data=await sf.async('arraybuffer');
+        if(mt==='application/xhtml+xml'||mt==='text/html'){ci++;const nh=`chapters/ch_${String(ci).padStart(4,'0')}.xhtml`;hm[href]=nh;oz.file(`OEBPS/${nh}`,new TextDecoder().decode(data));mf[`ch${ci}`]={href:nh,mediaType:'application/xhtml+xml'};}
+        else if(mt.startsWith('image/')){
+          // Пропускаем изображения-обложки из исходных книг (заменим своей)
+          if(props.includes('cover-image')||id.toLowerCase().includes('cover')) continue;
+          const mcov=od.querySelector('meta[name="cover"]');
+          if(mcov&&mcov.getAttribute('content')===id) continue;
+          ii++;const ext=href.split('.').pop()||'jpg',nh=`images/img_${String(ii).padStart(4,'0')}.${ext}`;hm[href]=nh;oz.file(`OEBPS/${nh}`,data);mf[`img${ii}`]={href:nh,mediaType:mt};
         }
-        if(!fallbackCoverId && (oldId===coverMeta||P.tokens(it.getAttribute('properties')).includes('cover-image'))) fallbackCoverId=id;
+        else if(mt==='text/css'||mt==='text/x-css'){csi++;const nh=`css/s${String(csi).padStart(3,'0')}.css`;hm[href]=nh;oz.file(`OEBPS/${nh}`,data);mf[`css${csi}`]={href:nh,mediaType:'text/css'};}
+        else if(mt.includes('font')||mt.includes('opentype')||mt.includes('sfnt')){fi++;const ext=href.split('.').pop()||'ttf',nh=`fonts/f${String(fi).padStart(3,'0')}.${ext}`;hm[href]=nh;oz.file(`OEBPS/${nh}`,data);mf[`font${fi}`]={href:nh,mediaType:mt};}
       }
-      const bookSpine=[];
-      for(const ir of P.direct(book.spine,'itemref')){
-        const newId=ids.get(ir.getAttribute('idref'));if(!newId)throw new Error('Нельзя перенести spine: '+ir.getAttribute('idref'));
-        const ni=P.element(opf,P.NS.o,'itemref',{idref:newId});
-        for(const a of ['linear','properties'])if(ir.hasAttribute(a))ni.setAttribute(a,ir.getAttribute(a));
-        spine.appendChild(ni);bookSpine.push(newId);
-      }
-      const translated=nodes=>nodes.map(n=>({label:n.label,
-        target:n.target?{path:prefix+n.target.path,fragment:n.target.fragment}:null,children:translated(n.children||[])}));
-      const chapters=translated(P.navTree(book));
-      const start=book.reading.find(r=>r.ref.getAttribute('linear')!=='no');
-      tree.push({label:book.title||input.name,target:start?{path:prefix+start.path,fragment:''}:null,children:chapters});
-      sourceSummary.push({file:input.name,title:book.title,spineItems:bookSpine.length,resources:copied.size});
-      document.getElementById('mpfill').style.width=Math.round((index+1)/S.mg.files.length*55)+'%';
+      for(const ref of Array.from(od.querySelectorAll('spine itemref'))){const it=od.querySelector(`manifest item[id="${ref.getAttribute('idref')}"]`);if(!it)continue;const nh=hm[it.getAttribute('href')||''];if(nh&&nh.startsWith('chapters/'))sp.push(nh);}
+      const btoc=[];
+      const ncxid=od.querySelector('spine')?.getAttribute('toc')||'';
+      const ncxit=ncxid?od.querySelector(`manifest item[id="${ncxid}"]`):null;
+      if(ncxit){const nh=ncxit.getAttribute('href')||'',np=dir?`${dir}/${nh}`:nh;const nf=zip.file(np)||zip.file(nh);if(nf){try{const nd=new DOMParser().parseFromString(await nf.async('string'),'application/xml');nd.querySelectorAll('navMap > navPoint').forEach(np2=>{const lb=np2.querySelector('navLabel text')?.textContent||'';const src=np2.querySelector('content')?.getAttribute('src')||'';const sf2=src.split('#')[0],anc=src.includes('#')?'#'+src.split('#')[1]:'';const newH=hm[sf2];if(newH)btoc.push({label:lb,href:`chapters/${newH.split('/').pop()}${anc}`});});}catch(e){}}}
+      if(!btoc.length)Object.entries(hm).forEach(([,nh])=>{if(nh.startsWith('chapters/'))btoc.push({label:nh.split('/').pop().replace('.xhtml',''),href:`chapters/${nh.split('/').pop()}`});});
+      tc.push({label:meta.title||bk.name,href:btoc[0]?.href||'',children:btoc,_bookTitle:meta.title||bk.name});
+      document.getElementById('mpfill').style.width=Math.round((S.mg.files.indexOf(bk)+1)/S.mg.files.length*75)+'%';
     }
-    opf.documentElement.setAttributeNS(P.NS.xml,'xml:lang',lang);
-    md.appendChild(P.element(opf,P.NS.d,'dc:language',{},lang));
-    md.appendChild(P.element(opf,P.NS.o,'meta',{property:'dcterms:modified'},new Date().toISOString().replace(/\.\d{3}Z$/,'Z')));
-    // A new anthology cover is optional. Original inline cover images are retained.
-    const cover=await mgRenderFinal();
-    if(cover){
-      const path='OEBPS/images/crafter-cover.jpg';oz.file(path,await cover.arrayBuffer(),{createFolders:false});
-      addItem('mg-cover',path,'image/jpeg','cover-image');fallbackCoverId='mg-cover';
-      const page='OEBPS/crafter-cover.xhtml';
-      oz.file(page,'<?xml version="1.0" encoding="UTF-8"?><html xmlns="'+P.NS.x+'"><head><title>Обложка</title></head><body style="margin:0;text-align:center"><p style="margin:0"><img src="images/crafter-cover.jpg" alt="Обложка" style="max-width:100%;max-height:100vh"/></p></body></html>',{createFolders:false});
-      addItem('mg-cover-page',page,'application/xhtml+xml');spine.insertBefore(P.element(opf,P.NS.o,'itemref',{idref:'mg-cover-page',linear:'no'}),spine.firstChild);
-    }else if(fallbackCoverId){
-      const e=P.list(manifest,'item',P.NS.o).find(e=>e.getAttribute('id')===fallbackCoverId);
-      e.setAttribute('properties',[...new Set([...P.tokens(e.getAttribute('properties')),'cover-image'])].join(' '));
+    oz.file('OEBPS/toc.ncx',bldNcx(T,tc));oz.file('OEBPS/nav.xhtml',bldNav(T,tc));
+    mf['ncx']={href:'toc.ncx',mediaType:'application/x-dtbncx+xml'};
+    mf['nav']={href:'nav.xhtml',mediaType:'application/xhtml+xml',properties:'nav'};
+    // Обложка итоговой книги (если задана)
+    const mgCoverBlob = await mgRenderFinal();
+    if(mgCoverBlob){
+      const mgCoverAb = await mgCoverBlob.arrayBuffer();
+      oz.file('OEBPS/images/cover.jpg', mgCoverAb);
+      mf['mg-cover']={href:'images/cover.jpg',mediaType:'image/jpeg',properties:'cover-image'};
     }
-    if(fallbackCoverId)md.appendChild(P.element(opf,P.NS.o,'meta',{name:'cover',content:fallbackCoverId}));
-    addItem('ncx',ncxPath,'application/x-dtbncx+xml');addItem('nav',navPath,'application/xhtml+xml','nav');
-    oz.file(navPath,P.serialize(P.newNav(T,tree,navPath,lang)),{createFolders:false});
-    oz.file(ncxPath,P.serialize(P.newNcx(T,tree,ncxPath,uid,lang)),{createFolders:false});
-    oz.file(opfPath,P.serialize(opf),{createFolders:false});
-    let report;
-    if(options.enabled){toast('Создаю сквозную карту страниц…');report=await P.apply(oz,opfPath,options);report.repairs.unshift(...repairs);}
-    else{
-      const b=await P.read(oz,opfPath);P.ncxOrder(b);P.syncMetadata(b);await P.flush(b);
-      report={pages:0,repairs,warnings:P.linkIssues(b)};
-    }
-    report.sources=sourceSummary;
-    const blob=await oz.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE',compressionOptions:{level:6}},
-      m=>{document.getElementById('mpfill').style.width=(65+Math.round(m.percent*.35))+'%';});
-    dl(blob,FN);setPageReport('mg',report);toast(report.pages?'Объединено. Страниц: '+report.pages:'Объединение завершено!','ok');
+    oz.file('OEBPS/content.opf',bldOpf(T,A,mf,sp));
+    document.getElementById('mpfill').style.width='85%';
+    const blob=await oz.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE',compressionOptions:{level:6}});
+    dl(blob,FN);toast('Объединение завершено!','ok');
   }catch(e){toast('Ошибка: '+e.message,'err');console.error(e);}
   finally{setLd('mload','bmerge',false);stopPb('mpbar','mpfill');}
 }
 
+function bldOpf(T,A,mf,sp){
+  const uid=(crypto.randomUUID?.())||Math.random().toString(36).slice(2);
+  const items=Object.entries(mf).map(([id,it])=>`<item id="${esc(id)}" href="${esc(it.href)}" media-type="${esc(it.mediaType)}"${it.properties?` properties="${it.properties}"`:''}/>` ).join('');
+  const sins=sp.map(h=>{const id=Object.entries(mf).find(([,v])=>v.href===h)?.[0];return id?`<itemref idref="${esc(id)}" linear="yes">`+'</itemref>':'';}).filter(Boolean).join('');
+  // Находим id nav-документа
+  const navId=Object.entries(mf).find(([,v])=>v.properties==='nav')?.[0]||'nav';
+  return `<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="BookId" xml:lang="ru"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="BookId">${uid}</dc:identifier><dc:title>${esc(T)}</dc:title><dc:creator>${esc(A)}</dc:creator><dc:language>ru</dc:language><meta property="dcterms:modified">2024-01-01T00:00:00Z</meta></metadata><manifest>${items}</manifest><spine toc="ncx">${sins}</spine><guide><reference type="toc" title="Оглавление" href="${esc(mf[navId]?.href||'nav.xhtml')}"/></guide></package>`;
+}
+function bldNcx(T,tc){
+  let po=0;
+  // Двухуровневое: книга → главы
+  const pts=tc.map(s=>{
+    po++;
+    const topSrc=s.href||s.children?.[0]?.href||'';
+    const ch=(s.children||[]).map(c=>{
+      po++;
+      return `<navPoint id="np${po}" playOrder="${po}"><navLabel><text>${esc(c.label)}</text></navLabel><content src="${esc(c.href)}"/></navPoint>`;
+    }).join('');
+    return `<navPoint id="np${po}" playOrder="${po}"><navLabel><text>${esc(s._bookTitle||s.label)}</text></navLabel><content src="${esc(topSrc)}"/>${ch}</navPoint>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN" "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd"><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="${T.replace(/[^a-zA-Z0-9]/g,'_')}"/><meta name="dtb:depth" content="2"/><meta name="dtb:totalPageCount" content="0"/><meta name="dtb:maxPageNumber" content="0"/></head><docTitle><text>${esc(T)}</text></docTitle><navMap>${pts}</navMap></ncx>`;
+}
+function bldNav(T,tc){
+  const items=tc.map(s=>{
+    const h=s.href||s.children?.[0]?.href||'';
+    const ch=(s.children||[]).map(c=>`<li><a href="${esc(c.href)}">${esc(c.label)}</a></li>`).join('');
+    return `<li><a href="${esc(h)}">${esc(s._bookTitle||s.label)}</a>${ch?`<ol>${ch}</ol>`:''}</li>`;
+  }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="ru"><head><meta charset="utf-8"/><title>Оглавление</title><style>nav ol{list-style:none;padding-left:1em}nav li{margin:.3em 0}nav a{color:inherit;text-decoration:none}</style></head><body><nav epub:type="toc" id="toc"><h1>${esc(T)}</h1><ol>${items}</ol></nav></body></html>`;
+}
 function resetMg(){
-  clearPageUi('mg');
   S.mg.files=[];
   S.mg.rawImg=null; S.mg.croppedImg=null; S.mg.layers=[]; S.mg.selId=null;
   if(S.mg.cropInst){S.mg.cropInst.destroy();S.mg.cropInst=null;}
@@ -3830,580 +3973,9 @@ async function renderFinalWithMasks(srcBitmap){
   return new Promise(res=>fc.toBlob(res,'image/jpeg',.95));
 }
 
-/* Crafter pages v1.0.0 — EPUB page-list + NCX pageList.
- * Empty semantic anchors, NOT CSS/physical page breaks. No external services.
- * Format follows the 137-page EPUB tested by the owner through Send to Kindle.
- */
-const CrafterPages = (() => {
-  'use strict';
-  const NS = {x:'http://www.w3.org/1999/xhtml', o:'http://www.idpf.org/2007/opf',
-    d:'http://purl.org/dc/elements/1.1/', p:'http://www.idpf.org/2007/ops',
-    n:'http://www.daisy.org/z3986/2005/ncx/', xml:'http://www.w3.org/XML/1998/namespace'};
-  const ownPrefix = 'crafter-page-';
-  const list = (root, local, ns) => Array.from(root.getElementsByTagNameNS(ns || '*', local));
-  const direct = (root, local) => Array.from(root.children || []).filter(e => e.localName === local);
-  const first = (root, local, ns) => list(root,local,ns)[0] || null;
-  const tokens = value => String(value || '').trim().split(/\s+/).filter(Boolean);
-  const hasType = (e,t) => tokens(e.getAttributeNS(NS.p,'type') || e.getAttribute('epub:type')).includes(t);
-  const label = e => (e?.textContent || '').replace(/\s+/g,' ').trim();
-  const guid = () => 'urn:uuid:' + (globalThis.crypto?.randomUUID?.() ||
-    'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);}));
-  function parse(text, name) {
-    const doc = new DOMParser().parseFromString(text,'application/xml');
-    const error = first(doc,'parsererror');
-    if(error) throw new Error('Некорректный XML/XHTML: '+name+'. '+label(error).slice(0,180));
-    return doc;
-  }
-  function serialize(doc) {
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^?]*\?>\s*/, '');
-  }
-  function element(doc, ns, tag, attrs={}, text=null) {
-    const e=doc.createElementNS(ns,tag);
-    for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,String(v));
-    if(text !== null) e.textContent=text;
-    return e;
-  }
-  const encPath = p => p.split('/').map(encodeURIComponent).join('/');
-  function resolve(source, href) {
-    const raw=String(href || '');
-    if(/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) return null;
-    const url=new URL(raw,'https://epub.invalid/'+encPath(source));
-    if(url.origin!=='https://epub.invalid') return null;
-    let path,fragment;
-    try {path=decodeURIComponent(url.pathname.slice(1));fragment=decodeURIComponent(url.hash.slice(1));}
-    catch(e){throw new Error('Некорректная ссылка в '+source+': '+raw);}
-    return {path,fragment,search:url.search};
-  }
-  function rel(source,target,fragment='',search='') {
-    const a=source.split('/').slice(0,-1),b=target.split('/');
-    while(a.length && b.length && a[0]===b[0]){a.shift();b.shift();}
-    const path=[...a.map(()=>'..'),...b.map(encodeURIComponent)].join('/') || source.split('/').pop();
-    return path+search+(fragment?'#'+encodeURIComponent(fragment):'');
-  }
-  function uniqueId(doc,base) {
-    const ids=new Set(list(doc,'*').map(e=>e.getAttribute('id')).filter(Boolean));
-    let id=base,i=2;while(ids.has(id)) id=base+'-'+i++;
-    return id;
-  }
-  function uniquePath(zip,path) {
-    let p=path,n=2;while(zip.file(p)) p=path.replace(/(\.[^./]+)$/, '-'+(n++)+'$1');
-    return p;
-  }
-  async function cloneZip(source) {
-    const z=new JSZip();
-    z.file('mimetype','application/epub+zip',{compression:'STORE',createFolders:false});
-    for(const [name,file] of Object.entries(source.files)) {
-      if(file.dir || name==='mimetype') continue;
-      z.file(name,await file.async('uint8array'),{createFolders:false,date:file.date,comment:file.comment});
-    }
-    return z;
-  }
-  async function read(zip, opfPath) {
-    if(!opfPath){
-      const f=zip.file('META-INF/container.xml');
-      if(!f) throw new Error('В EPUB нет META-INF/container.xml');
-      opfPath=first(parse(await f.async('string'),'container.xml'),'rootfile')?.getAttribute('full-path');
-    }
-    if(!opfPath || !zip.file(opfPath)) throw new Error('Не найден OPF-файл EPUB');
-    const opf=parse(await zip.file(opfPath).async('string'),opfPath);
-    const manifest=first(opf,'manifest',NS.o),spine=first(opf,'spine',NS.o),metadata=first(opf,'metadata',NS.o);
-    if(!manifest || !spine || !metadata) throw new Error('В OPF нет manifest, spine или metadata');
-    const items=direct(manifest,'item'),byId=new Map(),docs=new Map();
-    for(const item of items) {
-      const id=item.getAttribute('id');
-      if(!id || byId.has(id)) throw new Error('Повторяющийся/пустой id в manifest: '+id);
-      byId.set(id,item);
-      const r=resolve(opfPath,item.getAttribute('href'));
-      if(r && /^(?:application\/xhtml\+xml|text\/html)$/.test(item.getAttribute('media-type'))) {
-        if(!zip.file(r.path)) throw new Error('В EPUB отсутствует XHTML: '+r.path);
-        if(!docs.has(r.path)) {
-          const doc=parse(await zip.file(r.path).async('string'),r.path);
-          if(!first(doc,'body',NS.x)) throw new Error('Нет XHTML body в '+r.path);
-          docs.set(r.path,doc);
-        }
-      }
-    }
-    const reading=[];
-    for(const ir of direct(spine,'itemref')) {
-      const it=byId.get(ir.getAttribute('idref'));
-      if(!it) throw new Error('spine ссылается на неизвестный item: '+ir.getAttribute('idref'));
-      const r=resolve(opfPath,it.getAttribute('href'));
-      if(r && docs.has(r.path)) reading.push({path:r.path,ref:ir,item:it});
-    }
-    const navItems=items.filter(it=>tokens(it.getAttribute('properties')).includes('nav'));
-    if(navItems.length>1) throw new Error('В EPUB несколько основных NAV-документов');
-    const navPath=navItems[0] ? resolve(opfPath,navItems[0].getAttribute('href'))?.path : null;
-    const ni=byId.get(spine.getAttribute('toc')) || items.find(it=>it.getAttribute('media-type')==='application/x-dtbncx+xml');
-    const ncxPath=ni ? resolve(opfPath,ni.getAttribute('href'))?.path : null;
-    if(ncxPath && !zip.file(ncxPath)) throw new Error('Отсутствует NCX: '+ncxPath);
-    const ncx=ncxPath ? parse(await zip.file(ncxPath).async('string'),ncxPath) : null;
-    return {zip,opfPath,opf,manifest,spine,metadata,items,byId,docs,reading,navPath,
-      nav:navPath?docs.get(navPath):null,ncxPath,ncx,
-      version:parseInt(opf.documentElement.getAttribute('version'),10)||2,
-      title:first(metadata,'title',NS.d)?.textContent || 'Книга',
-      author:first(metadata,'creator',NS.d)?.textContent || '',
-      language:first(metadata,'language',NS.d)?.textContent || 'ru', dirty:new Set(),repairs:[],warnings:[]};
-  }
-  function navTree(book) {
-    function fromOl(ol,base){return direct(ol,'li').map(li=>{
-      const a=direct(li,'a')[0] || direct(li,'span')[0];
-      const child=direct(li,'ol')[0];const r=a?.hasAttribute('href')?resolve(base,a.getAttribute('href')):null;
-      return {label:label(a),target:r,children:child?fromOl(child,base):[]};
-    });}
-    if(book.nav) {
-      const nav=list(book.nav,'nav',NS.x).find(e=>hasType(e,'toc'));
-      const ol=nav && direct(nav,'ol')[0];if(ol) return fromOl(ol,book.navPath);
-    }
-    if(book.ncx) {
-      function points(root){return direct(root,'navPoint').map(np=>({label:label(first(np,'navLabel',NS.n)),
-        target:resolve(book.ncxPath,direct(np,'content')[0]?.getAttribute('src')),
-        children:points(np)}));}
-      const nm=first(book.ncx,'navMap',NS.n);if(nm) return points(nm);
-    }
-    return book.reading.filter(r=>r.path!==book.navPath).map(r=>({
-      label:first(book.docs.get(r.path),'title',NS.x)?.textContent || r.path.split('/').pop(),
-      target:{path:r.path,fragment:''},children:[]}));
-  }
-  function flatten(tree) {return tree.flatMap(t=>[t,...flatten(t.children || [])]);}
-  function validTarget(book,t) {
-    if(!t || !book.zip.file(t.path)) return false;
-    return !t.fragment || (!!book.docs.get(t.path) && list(book.docs.get(t.path),'*').some(e=>
-      (e.getAttribute('id') || e.getAttributeNS(NS.xml,'id'))===t.fragment));
-  }
-  // Repair only unambiguous references: exact TOC labels in a uniquely identified group,
-  // or a unique existing CSS basename. Empty stylesheets are equivalent, not guessed styles.
-  async function repairLinks(book) {
-    const tree=navTree(book),groups=tree.map(t=>flatten([t]));
-    const all=flatten(tree);
-    const uniqueTargets=entries=>{const m=new Map();for(const e of entries)if(validTarget(book,e.target)){
-      const k=label({textContent:e.label});if(!m.has(k))m.set(k,new Map());
-      m.get(k).set(JSON.stringify(e.target),e.target);
-    }return m;};
-    const global=uniqueTargets(all),groupMaps=groups.map(uniqueTargets);
-    const css=book.items.filter(it=>/^(?:text\/css|text\/x-css)$/.test(it.getAttribute('media-type')))
-      .map(it=>resolve(book.opfPath,it.getAttribute('href'))).filter(r=>r&&book.zip.file(r.path));
-    const emptyCss=[];
-    for(const c of css) if(!(await book.zip.file(c.path).async('string')).trim()) emptyCss.push(c);
-    for(const [path,doc] of book.docs) {
-      const broken=list(doc,'a',NS.x).filter(a=>a.hasAttribute('href') &&
-        ((r)=>r&&!book.zip.file(r.path))(resolve(path,a.getAttribute('href'))));
-      const scores=groupMaps.map(m=>broken.reduce((n,a)=>n+(m.get(label(a))?.size===1?1:0),0));
-      const sorted=scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
-      const gm=sorted[0]?.s>0 && (sorted.length===1||sorted[0].s>sorted[1].s)?groupMaps[sorted[0].i]:null;
-      for(const a of broken) {
-        const opts=(gm?.get(label(a))?.size===1?gm.get(label(a)):global.get(label(a)));
-        if(opts?.size!==1) continue;
-        const target=opts.values().next().value,old=a.getAttribute('href'),next=rel(path,target.path,target.fragment);
-        a.setAttribute('href',next);book.dirty.add(path);
-        book.repairs.push({path,old,next,reason:'exact TOC label, unique target in identified book group'});
-      }
-      for(const l of list(doc,'link',NS.x)) {
-        if(!tokens(l.getAttribute('rel')).includes('stylesheet')) continue;
-        const old=l.getAttribute('href'),r=resolve(path,old);if(!r || book.zip.file(r.path)) continue;
-        const matches=css.filter(c=>c.path.split('/').pop()===r.path.split('/').pop());
-        const target=matches.length===1?matches[0]:(css.length>0&&emptyCss.length===css.length?emptyCss[0]:null);
-        if(!target) continue;
-        const next=rel(path,target.path);l.setAttribute('href',next);book.dirty.add(path);
-        book.repairs.push({path,old,next,reason:matches.length===1?'unique CSS basename':'existing empty stylesheet'});
-      }
-    }
-  }
-  function appendNavItems(doc,ol,nodes,source) {
-    for(const n of nodes) {
-      const li=element(doc,NS.x,'li');
-      if(n.target) li.appendChild(element(doc,NS.x,'a',{href:rel(source,n.target.path,n.target.fragment)},n.label));
-      else li.appendChild(element(doc,NS.x,'span',{},n.label));
-      if(n.children?.length){const sub=element(doc,NS.x,'ol');appendNavItems(doc,sub,n.children,source);li.appendChild(sub);}
-      ol.appendChild(li);
-    }
-  }
-  function newNav(title,tree,path,lang='ru') {
-    const doc=parse('<html xmlns="'+NS.x+'" xmlns:epub="'+NS.p+'" lang="'+esc(lang)+'"><head><meta charset="utf-8"/><title>Оглавление</title></head><body/></html>','new NAV');
-    const nav=element(doc,NS.x,'nav',{id:'toc'});nav.setAttributeNS(NS.p,'epub:type','toc');
-    nav.appendChild(element(doc,NS.x,'h1',{},title));const ol=element(doc,NS.x,'ol');
-    appendNavItems(doc,ol,tree,path);nav.appendChild(ol);first(doc,'body',NS.x).appendChild(nav);
-    return doc;
-  }
-  function newNcx(title,tree,path,uid,lang='ru') {
-    const doc=parse('<ncx xmlns="'+NS.n+'" version="2005-1"><head/><docTitle><text/></docTitle><navMap/></ncx>','new NCX');
-    doc.documentElement.setAttributeNS(NS.xml,'xml:lang',lang);
-    first(doc,'text',NS.n).textContent=title;let id=0,depth=1;
-    function add(root,nodes,d){depth=Math.max(depth,d);for(const n of nodes){
-      const target=n.target||flatten(n.children||[]).find(c=>c.target)?.target;if(!target) continue;
-      const num=++id,np=element(doc,NS.n,'navPoint',{id:'toc-node-'+num,playOrder:num});
-      const lab=element(doc,NS.n,'navLabel');lab.appendChild(element(doc,NS.n,'text',{},n.label));np.appendChild(lab);
-      np.appendChild(element(doc,NS.n,'content',{src:rel(path,target.path,target.fragment)}));
-      if(n.children?.length)add(np,n.children,d+1);root.appendChild(np);
-    }}
-    add(first(doc,'navMap',NS.n),tree,1);
-    for(const [name,value] of Object.entries({'dtb:uid':uid,'dtb:depth':depth,'dtb:totalPageCount':0,'dtb:maxPageNumber':0}))
-      first(doc,'head',NS.n).appendChild(element(doc,NS.n,'meta',{name,content:value}));
-    return doc;
-  }
-  function uidOf(book) {
-    const id=book.opf.documentElement.getAttribute('unique-identifier');
-    return list(book.metadata,'identifier',NS.d).find(e=>e.getAttribute('id')===id)?.textContent || '';
-  }
-  function addManifest(book,base,path,type,props='') {
-    const id=uniqueId(book.opf,base),item=element(book.opf,NS.o,'item',{id,href:rel(book.opfPath,path),'media-type':type});
-    if(props)item.setAttribute('properties',props);
-    book.manifest.appendChild(item);book.items.push(item);book.byId.set(id,item);return item;
-  }
-  function ensureNavigation(book) {
-    const tree=navTree(book),dir=book.opfPath.split('/').slice(0,-1).join('/');
-    if(book.version>=3 && !book.nav) {
-      book.navPath=uniquePath(book.zip,(dir?dir+'/':'')+'crafter-nav.xhtml');
-      book.nav=newNav(book.title,tree,book.navPath,book.language);book.docs.set(book.navPath,book.nav);
-      addManifest(book,'crafter-nav',book.navPath,'application/xhtml+xml','nav');book.dirty.add(book.navPath);
-    }
-    if(!book.ncx){
-      book.ncxPath=uniquePath(book.zip,(dir?dir+'/':'')+'crafter-toc.ncx');
-      book.ncx=newNcx(book.title,tree,book.ncxPath,uidOf(book),book.language);
-      const it=addManifest(book,'crafter-ncx',book.ncxPath,'application/x-dtbncx+xml');book.spine.setAttribute('toc',it.getAttribute('id'));
-    }
-  }
-  function existingPages(book) {
-    const pg=book.nav&&list(book.nav,'nav',NS.x).find(n=>hasType(n,'page-list'));
-    const np=book.ncx&&first(book.ncx,'pageList',NS.n);
-    const nav=pg?list(pg,'a',NS.x).map(a=>({label:label(a),target:resolve(book.navPath,a.getAttribute('href'))})):[];
-    const ncx=np?direct(np,'pageTarget').map(e=>({label:label(first(e,'navLabel',NS.n)),target:resolve(book.ncxPath,direct(e,'content')[0]?.getAttribute('src'))})):[];
-    return {nav,ncx,count:nav.length||ncx.length};
-  }
-  function cleanMaps(book) {
-    // Preserve externally referenced old ids; strip their pagination semantics instead of breaking links.
-    const referenced=new Set();
-    for(const [path,doc] of book.docs)for(const a of list(doc,'a',NS.x)) {
-      let parent=a,inPageList=false;while(parent){if(parent.nodeType===1&&hasType(parent,'page-list'))inPageList=true;parent=parent.parentElement;}
-      if(inPageList)continue;
-      const r=resolve(path,a.getAttribute('href'));if(r?.fragment)referenced.add(r.path+'#'+r.fragment);
-    }
-    for(const [path,doc] of book.docs){
-      let changed=false;
-      for(const n of list(doc,'nav',NS.x))if(hasType(n,'page-list')){n.remove();changed=true;}
-      for(const e of list(doc,'*')) if(hasType(e,'pagebreak') || tokens(e.getAttribute('role')).includes('doc-pagebreak') || (e.localName==='span' && /^crafter-page-\d+(?:-\d+)?$/.test(e.getAttribute('id')||'') && !e.textContent && !e.children.length)){
-        const id=e.getAttribute('id')||'';
-        if(e.localName==='span' && /^crafter-page-\d+(?:-\d+)?$/.test(id) && !e.textContent && !e.children.length && !referenced.has(path+'#'+id)) e.remove();
-        else {
-          const ts=tokens(e.getAttributeNS(NS.p,'type')).filter(t=>t!=='pagebreak');
-          if(ts.length)e.setAttributeNS(NS.p,'epub:type',ts.join(' '));else e.removeAttributeNS(NS.p,'type');
-          const rs=tokens(e.getAttribute('role')).filter(t=>t!=='doc-pagebreak');
-          if(rs.length)e.setAttribute('role',rs.join(' '));else e.removeAttribute('role');
-        }
-        changed=true;
-      }
-      if(changed){first(doc,'body',NS.x).normalize();book.dirty.add(path);}
-    }
-    if(book.ncx) for(const n of list(book.ncx,'pageList',NS.n))n.remove();
-    // Remove obsolete OPF page-map references only when the user explicitly regenerates.
-    book.spine.removeAttribute('page-map');
-    for(const m of list(book.metadata,'meta',NS.o))if(m.getAttribute('name')==='crafter-page-map') m.remove();
-  }
-  function scanText(book) {
-    const nodes=[];let position=0;
-    const seen=new Set();
-    const skip=new Set(['script','style','svg','math','nav']);
-    const avoid=new Set(['a','sup','aside','rt','rp','pre','code']);
-    for(const {path,ref} of book.reading){
-      if(path===book.navPath || ref.getAttribute('linear')==='no')continue;
-      if(seen.has(path))throw new Error('Один XHTML повторяется в spine: '+path);seen.add(path);
-      const doc=book.docs.get(path),body=first(doc,'body',NS.x);
-      const heading=first(doc,'title',NS.x)?.textContent || path.split('/').pop();
-      function walk(node,blocked=false){
-        if(node.nodeType===3){
-          const text=node.data;
-          if(!blocked && /\S/u.test(text))nodes.push({node,path,position,heading});
-          position+=text.length;return;
-        }
-        if(node.nodeType!==1)return;
-        if(skip.has(node.localName)||node.hasAttribute('hidden')||node.getAttribute('aria-hidden')==='true'||/display\s*:\s*none|visibility\s*:\s*hidden/i.test(node.getAttribute('style')||''))return;
-        const b=blocked||avoid.has(node.localName)||hasType(node,'footnote')||hasType(node,'endnote');
-        for(const child of node.childNodes)walk(child,b);
-      }
-      walk(body);
-    }
-    return {nodes,characters:position};
-  }
-  function chooseBoundaries(scan,count) {
-    const gap=Math.max(1,scan.characters/count),candidates=[];
-    for(const item of scan.nodes){
-      const text=item.node.data,firstAt=text.search(/\S/u);
-      candidates.push({...item,at:firstAt,pos:item.position+firstAt});
-      if(text.length>gap){
-        let last=firstAt;const re=/\S+/gu;let m;
-        while((m=re.exec(text))){if(m.index-last>=Math.max(1,gap/2)){
-          candidates.push({...item,at:m.index,pos:item.position+m.index});last=m.index;
-        }}
-      }
-    }
-    candidates.sort((a,b)=>a.pos-b.pos);
-    if(count>candidates.length)throw new Error('Слишком много страниц для этого текста. Укажите не больше '+candidates.length+'.');
-    const chosen=[];let last=-1;
-    for(let i=0;i<count;i++){
-      const target=candidates[0].pos+(scan.characters-candidates[0].pos)*i/count;
-      let lo=last+1,hi=candidates.length-1;
-      while(lo<hi){const mid=(lo+hi)>>1;if(candidates[mid].pos<target)lo=mid+1;else hi=mid;}
-      const max=candidates.length-(count-i);
-      let at=Math.min(lo,max);
-      if(at-1>last && Math.abs(candidates[at-1].pos-target)<=Math.abs(candidates[at].pos-target))at--;
-      at=Math.max(last+1,at);chosen.push({...candidates[at],page:i+1});last=at;
-    }
-    return chosen;
-  }
-  function insertMarkers(book,chosen) {
-    const ids=new Map([...book.docs].map(([p,d])=>[p,new Set(list(d,'*').map(e=>e.getAttribute('id')).filter(Boolean))]));
-    for(const c of chosen){
-      const base=ownPrefix+String(c.page).padStart(4,'0');let id=base,n=2;
-      while(ids.get(c.path).has(id))id=base+'-'+n++;c.id=id;ids.get(c.path).add(id);
-      c.excerpt=c.node.data.slice(c.at,c.at+100).replace(/\s+/g,' ');
-    }
-    // Reverse insertion: multiple anchors in a long text node never change later offsets.
-    for(const c of [...chosen].reverse()){
-      const doc=c.node.ownerDocument,span=element(doc,NS.x,'span',{id:c.id});
-      if(book.version>=3){span.setAttributeNS(NS.p,'epub:type','pagebreak');span.setAttribute('role','doc-pagebreak');span.setAttribute('aria-label',String(c.page));}
-      const tail=c.node.splitText(c.at);tail.parentNode.insertBefore(span,tail);book.dirty.add(c.path);
-    }
-  }
-  function writeLists(book,chosen) {
-    if(book.nav){
-      const nav=element(book.nav,NS.x,'nav',{id:uniqueId(book.nav,'crafter-page-list'),hidden:'hidden','aria-label':'Условные страницы электронной книги'});
-      nav.setAttributeNS(NS.p,'epub:type','page-list');const ol=element(book.nav,NS.x,'ol');
-      for(const c of chosen){const li=element(book.nav,NS.x,'li');li.appendChild(element(book.nav,NS.x,'a',{href:rel(book.navPath,c.path,c.id)},String(c.page)));ol.appendChild(li);}
-      nav.appendChild(ol);first(book.nav,'body',NS.x).appendChild(nav);book.dirty.add(book.navPath);
-    }
-    const pl=element(book.ncx,NS.n,'pageList'),lab=element(book.ncx,NS.n,'navLabel');
-    lab.appendChild(element(book.ncx,NS.n,'text',{},'Условные страницы'));pl.appendChild(lab);
-    for(const c of chosen){
-      const pt=element(book.ncx,NS.n,'pageTarget',{id:uniqueId(book.ncx,'page-target-'+String(c.page).padStart(4,'0')),type:'normal',value:c.page});
-      const nl=element(book.ncx,NS.n,'navLabel');nl.appendChild(element(book.ncx,NS.n,'text',{},String(c.page)));pt.appendChild(nl);
-      pt.appendChild(element(book.ncx,NS.n,'content',{src:rel(book.ncxPath,c.path,c.id)}));pl.appendChild(pt);
-    }
-    const navList=direct(book.ncx.documentElement,'navList')[0];
-    book.ncx.documentElement.insertBefore(pl,navList||null);
-  }
-  function ncxOrder(book) {
-    if(!book.ncx)return;
-    const positions=new Map(),ranks=new Map();
-    const paths=[...new Set([...book.reading.map(r=>r.path),...book.docs.keys()])];
-    paths.forEach((path,rank)=>{
-      ranks.set(path,rank);let offset=0;const map=new Map();
-      function walk(e){if(e.nodeType===3){offset+=e.data.length;return;}if(e.nodeType!==1)return;
-        const id=e.getAttribute('id')||e.getAttributeNS(NS.xml,'id');if(id)map.set(id,offset);
-        for(const c of e.childNodes)walk(c);}
-      walk(first(book.docs.get(path),'body',NS.x));positions.set(path,map);
-    });
-    const all=[...list(book.ncx,'navPoint',NS.n),...list(book.ncx,'pageTarget',NS.n)];
-    let i=0;for(const np of list(book.ncx,'navPoint',NS.n))np.setAttribute('id','toc-node-'+String(++i).padStart(4,'0'));
-    const locs=all.map(n=>{
-      const t=resolve(book.ncxPath,direct(n,'content')[0]?.getAttribute('src'));
-      const rank=ranks.get(t?.path)??(paths.length+1);
-      const off=t?.fragment?(positions.get(t.path)?.get(t.fragment)??0):0;
-      return {rank,off,key:rank+':'+off};
-    });
-    const sorted=[...new Map(locs.map(l=>[l.key,l])).values()].sort((a,b)=>a.rank-b.rank||a.off-b.off);
-    const orders=new Map(sorted.map((l,i)=>[l.key,i+1]));all.forEach((n,i)=>n.setAttribute('playOrder',orders.get(locs[i].key)));
-  }
-  function syncMetadata(book,count=null,newIdentity=false) {
-    if(newIdentity){
-      const id=book.opf.documentElement.getAttribute('unique-identifier');
-      let node=list(book.metadata,'identifier',NS.d).find(e=>e.getAttribute('id')===id);
-      if(!node){const ni=uniqueId(book.opf,'BookId');node=element(book.opf,NS.d,'dc:identifier',{id:ni});book.metadata.appendChild(node);book.opf.documentElement.setAttribute('unique-identifier',ni);}
-      node.textContent=guid();
-    }
-    if(book.version>=3){
-      let mod=list(book.metadata,'meta',NS.o).find(e=>e.getAttribute('property')==='dcterms:modified');
-      if(!mod){mod=element(book.opf,NS.o,'meta',{property:'dcterms:modified'});book.metadata.appendChild(mod);}
-      mod.textContent=new Date().toISOString().replace(/\.\d{3}Z$/,'Z');
-    }
-    if(book.ncx){
-      const head=first(book.ncx,'head',NS.n),values={'dtb:uid':uidOf(book)};
-      if(count!==null){values['dtb:totalPageCount']=count;values['dtb:maxPageNumber']=count;}
-      for(const [name,value] of Object.entries(values)){
-        let e=list(head,'meta',NS.n).find(e=>e.getAttribute('name')===name);
-        if(!e){e=element(book.ncx,NS.n,'meta',{name});head.appendChild(e);}e.setAttribute('content',String(value));
-      }
-      const dt=first(book.ncx,'docTitle',NS.n);if(dt&&first(dt,'text',NS.n))first(dt,'text',NS.n).textContent=book.title;
-    }
-  }
-  function linkIssues(book) {
-    const out=[];
-    for(const [path,doc] of book.docs)for(const e of list(doc,'*'))for(const attr of Array.from(e.attributes)){
-      if(!['href','src','poster'].includes(attr.localName)||!attr.value)continue;
-      const r=resolve(path,attr.value);if(!r)continue;
-      if(!book.zip.file(r.path)&&!book.docs.has(r.path))out.push({file:path,href:attr.value,error:'missing file'});
-      else if(r.fragment && book.docs.has(r.path) && !validTarget(book,r))out.push({file:path,href:attr.value,error:'missing anchor'});
-    }
-    return out;
-  }
-  async function flush(book) {
-    for(const path of book.dirty)book.zip.file(path,serialize(book.docs.get(path)),{createFolders:false});
-    book.zip.file(book.opfPath,serialize(book.opf),{createFolders:false});
-    if(book.ncx)book.zip.file(book.ncxPath,serialize(book.ncx),{createFolders:false});
-  }
-  async function apply(zip,opfPath,options={}) {
-    const book=await read(zip,opfPath),old=existingPages(book);
-    if(old.count && options.existing!=='replace') {
-      const entries=old.nav.length?old.nav:old.ncx;
-      const invalid=[...old.nav,...old.ncx].filter(e=>!validTarget(book,e.target));
-      if(invalid.length)throw new Error('Существующая карта содержит битые ссылки. Выберите «Пересчитать карту».');
-      if(old.nav.length && old.ncx.length && (old.nav.length!==old.ncx.length || old.nav.some((e,i)=>JSON.stringify(e.target)!==JSON.stringify(old.ncx[i]?.target)))) throw new Error('NAV и NCX задают разные карты. Выберите «Пересчитать карту».');
-      syncMetadata(book);await flush(book);
-      return {version:'1.0.0',pages:old.count,kept:true,format:book.version,repairs:[],warnings:[],
-        map:entries.map(e=>({page:e.label,path:e.target.path,anchor:e.target.fragment}))};
-    }
-    const layout=list(book.metadata,'meta',NS.o).find(e=>e.getAttribute('property')==='rendition:layout');
-    if(layout?.textContent.trim()==='pre-paginated')throw new Error('Эта версия функции предназначена для текстовых EPUB, не для фиксированного макета.');
-    cleanMaps(book);
-    const before=new Map([...book.docs].map(([p,d])=>[p,first(d,'body',NS.x).textContent]));
-    await repairLinks(book);ensureNavigation(book);
-    const scan=scanText(book);
-    if(!scan.nodes.length)throw new Error('В порядке чтения нет подходящего текста для нумерации.');
-    const perPage=1800;
-    const count=options.mode==='manual'?Number(options.count):Math.max(1,Math.ceil(scan.characters/perPage));
-    if(!Number.isInteger(count)||count<1||count>10000)throw new Error('Укажите целое количество страниц от 1 до 10 000.');
-    const chosen=chooseBoundaries(scan,count);insertMarkers(book,chosen);writeLists(book,chosen);ncxOrder(book);
-    // Do not change an identifier used as a key for obfuscated source fonts.
-    syncMetadata(book,count,!zip.file('META-INF/encryption.xml'));
-    const meta=element(book.opf,NS.o,'meta',{name:'crafter-page-map',content:'v1; pages='+count+'; mode='+(options.mode||'auto')+'; approximate=true'});
-    book.metadata.appendChild(meta);
-    for(const [path,text] of before){
-      if(path===book.navPath)continue;
-      if(first(book.docs.get(path),'body',NS.x).textContent!==text)throw new Error('Проверка текста не пройдена: '+path);
-    }
-    for(const c of chosen){
-      const hits=list(book.docs.get(c.path),'*').filter(e=>e.getAttribute('id')===c.id);
-      if(hits.length!==1)throw new Error('Неоднозначная цель новой страницы '+c.page);
-    }
-    if(!chosen.every((c,i)=>i===0||c.pos>chosen[i-1].pos))throw new Error('Нарушен порядок новой карты страниц');
-    const pages=existingPages(book);
-    if(pages.ncx.length!==count||(book.version>=3&&pages.nav.length!==count))throw new Error('Не совпадает размер списков страниц');
-    for(let i=0;i<count;i++)if(book.version>=3 && JSON.stringify(pages.nav[i])!==JSON.stringify(pages.ncx[i]))throw new Error('Различаются NAV и NCX на странице '+(i+1));
-    await flush(book);
-    const issues=linkIssues(book);
-    return {version:'1.0.0',pages:count,kept:false,format:book.version,mode:options.mode||'auto',
-      characters:scan.characters,charactersPerPage:options.mode==='manual'?null:perPage,
-      countUnit:'UTF-16 text units in eligible body content; whitespace retained; fixed, not screen pagination',
-      textPreserved:true,repairs:book.repairs,warnings:issues,map:chosen.map(c=>({page:c.page,
-        path:c.path,anchor:c.id,chapter:c.heading,excerpt:c.excerpt}))};
-  }
-  return {NS,list,direct,first,tokens,hasType,label,guid,parse,serialize,element,resolve,rel,uniqueId,uniquePath,
-    cloneZip,read,navTree,flatten,repairLinks,newNav,newNcx,uidOf,ncxOrder,syncMetadata,linkIssues,flush,apply};
-})();
-
-// UI and export integration. The source ZIP in S is never modified by saving.
-const crafterReports={ed:null,mg:null};
-function updatePageUi(tab) {
-  const on=document.getElementById(tab+'-pages-enabled').checked;
-  const box=document.getElementById(tab+'-pages-options');box.hidden=!on;
-  const manual=document.getElementById(tab+'-pages-mode').value==='manual';
-  document.getElementById(tab+'-pages-count-wrap').hidden=!manual;
-  document.getElementById(tab+'-pages-count').disabled=!on||!manual;
-}
-function getPageOptions(tab) {
-  const enabled=document.getElementById(tab+'-pages-enabled').checked;
-  const mode=document.getElementById(tab+'-pages-mode').value;
-  const count=Number(document.getElementById(tab+'-pages-count').value);
-  if(enabled&&mode==='manual'&&(!Number.isInteger(count)||count<1||count>10000))
-    throw new Error('Количество страниц: целое число от 1 до 10 000.');
-  return {enabled,mode,count,existing:tab==='mg'?'replace':document.getElementById('ed-pages-existing').value};
-}
-function setPageReport(tab,report) {
-  crafterReports[tab]=report;
-  const el=document.getElementById(tab+'-pages-result'),btn=document.getElementById(tab+'-pages-report');
-  if(!report){el.hidden=true;btn.hidden=true;return;}
-  let msg=report.pages ? (report.kept?'Существующая карта сохранена: ':'Карта создана: ')+report.pages+' стр.' : 'EPUB сохранён без создания новой карты.';
-  if(report.repairs?.length)msg+=' Исправлено внутренних ссылок: '+report.repairs.length+'.';
-  if(report.warnings?.length)msg+=' Остались предупреждения по ссылкам: '+report.warnings.length+'. Подробности — в отчёте.';
-  el.textContent=msg;el.hidden=false;btn.hidden=false;
-}
-function downloadPageReport(tab) {
-  if(!crafterReports[tab])return;
-  dl(new Blob([JSON.stringify(crafterReports[tab],null,2)],{type:'application/json'}),'EPUB_'+tab+'_page_map_report.json');
-}
-function clearPageUi(tab) {
-  document.getElementById(tab+'-pages-enabled').checked=false;
-  document.getElementById(tab+'-pages-mode').value='auto';
-  if(tab==='ed')document.getElementById('ed-pages-existing').value='keep';
-  setPageReport(tab,null);updatePageUi(tab);
-}
-// Rewrite an image reference only if its resolved ZIP target is exactly oldPath.
-async function crafterRewriteAsset(zip,opfDoc,opfPath,oldPath,newPath) {
-  const P=CrafterPages;
-  function rewrite(value,base){const r=P.resolve(base,value);return r?.path===oldPath?P.rel(base,newPath,r.fragment,r.search||''):value;}
-  function css(text,base){return text.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi,(all,q,v)=>{
-    const next=rewrite(v,base);return next===v?all:'url('+q+next+q+')';});}
-  for(const item of P.list(opfDoc,'item',P.NS.o)) {
-    const mt=item.getAttribute('media-type'),r=P.resolve(opfPath,item.getAttribute('href'));
-    if(!r||!zip.file(r.path))continue;
-    if(/^(application\/xhtml\+xml|text\/html|image\/svg\+xml)$/.test(mt)) {
-      const src=await zip.file(r.path).async('string'),doc=P.parse(src,r.path);let changed=false;
-      for(const e of P.list(doc,'*'))for(const attr of Array.from(e.attributes)){
-        if(['href','src','poster'].includes(attr.localName)) {
-          const next=rewrite(attr.value,r.path);if(next!==attr.value){attr.value=next;changed=true;}
-        }else if(attr.localName==='style') {const next=css(attr.value,r.path);if(next!==attr.value){attr.value=next;changed=true;}}
-      }
-      for(const e of P.list(doc,'style')){const next=css(e.textContent,r.path);if(next!==e.textContent){e.textContent=next;changed=true;}}
-      if(changed)zip.file(r.path,P.serialize(doc),{createFolders:false});
-    } else if(/^(text\/css|text\/x-css)$/.test(mt)) {
-      const old=await zip.file(r.path).async('string'),next=css(old,r.path);if(next!==old)zip.file(r.path,next,{createFolders:false});
-    }
-  }
-}
-async function crafterStoreCover(zip,opf,opfPath,blob,preferredId) {
-  const P=CrafterPages,items=P.list(opf,'item',P.NS.o),metadata=P.first(opf,'metadata',P.NS.o),manifest=P.first(opf,'manifest',P.NS.o);
-  let item=items.find(e=>e.getAttribute('id')===preferredId)||items.find(e=>P.tokens(e.getAttribute('properties')).includes('cover-image'));
-  const oldPath=item?P.resolve(opfPath,item.getAttribute('href'))?.path:null;
-  const dir=opfPath.split('/').slice(0,-1).join('/');
-  let newPath=oldPath?oldPath.replace(/\.[^./]+$/,'')+'.jpg':(dir?dir+'/':'')+'crafter-cover.jpg';
-  if(newPath!==oldPath)newPath=P.uniquePath(zip,newPath);
-  if(!item){item=P.element(opf,P.NS.o,'item',{id:P.uniqueId(opf,'crafter-cover-image')});manifest.appendChild(item);}
-  item.setAttribute('href',P.rel(opfPath,newPath));item.setAttribute('media-type','image/jpeg');
-  if(parseInt(opf.documentElement.getAttribute('version'),10)>=3){
-    const props=new Set(P.tokens(item.getAttribute('properties')));props.add('cover-image');item.setAttribute('properties',[...props].join(' '));
-  }
-  let meta=P.list(metadata,'meta',P.NS.o).find(e=>e.getAttribute('name')==='cover');
-  if(!meta){meta=P.element(opf,P.NS.o,'meta',{name:'cover'});metadata.appendChild(meta);}meta.setAttribute('content',item.getAttribute('id'));
-  zip.file(newPath,await blob.arrayBuffer(),{createFolders:false});
-  if(oldPath&&newPath!==oldPath){
-    await crafterRewriteAsset(zip,opf,opfPath,oldPath,newPath);
-    // The old item was renamed; remove bytes only when no other manifest item owns them.
-    if(!P.list(opf,'item',P.NS.o).some(e=>P.resolve(opfPath,e.getAttribute('href'))?.path===oldPath))zip.remove(oldPath);
-  }
-}
-
-async function crafterRelativeRoots(book) {
-  const P=CrafterPages;
-  function one(value,path) {
-    if(!/^\/(?!\/)/.test(value))return value;
-    const r=P.resolve(path,value);return r?P.rel(path,r.path,r.fragment,r.search||''):value;
-  }
-  function css(value,path){
-    let out=value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi,(all,q,v)=>{const n=one(v,path);return n===v?all:'url('+q+n+q+')';});
-    return out.replace(/(@import\s+)(['"])([^'"]+)\2/gi,(all,a,q,v)=>a+q+one(v,path)+q);
-  }
-  for(const it of book.items){
-    const mt=it.getAttribute('media-type'),r=P.resolve(book.opfPath,it.getAttribute('href'));
-    if(!r||!book.zip.file(r.path))continue;
-    if(mt==='text/css'||mt==='text/x-css'){
-      const old=await book.zip.file(r.path).async('string'),next=css(old,r.path);
-      if(next!==old)book.zip.file(r.path,next,{createFolders:false});
-    }else if(book.docs.has(r.path)||mt==='image/svg+xml'){
-      const doc=book.docs.get(r.path)||P.parse(await book.zip.file(r.path).async('string'),r.path);let changed=false;
-      for(const el of P.list(doc,'*'))for(const at of Array.from(el.attributes)){
-        let next=at.value;
-        if(['href','src','poster','data'].includes(at.localName))next=one(at.value,r.path);
-        else if(at.localName==='style')next=css(at.value,r.path);
-        if(next!==at.value){at.value=next;changed=true;}
-      }
-      for(const el of P.list(doc,'style')){const next=css(el.textContent,r.path);if(next!==el.textContent){el.textContent=next;changed=true;}}
-      if(changed){if(book.docs.has(r.path))book.dirty.add(r.path);else book.zip.file(r.path,P.serialize(doc),{createFolders:false});}
-    }
-  }
-}
-
 // ═══════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════
-updatePageUi('ed');updatePageUi('mg');
 initCanvas();
 loadFontData();
 setTimeout(()=>{ histSnapshot(); histBtns(); },300);
