@@ -567,6 +567,18 @@ input[type=range]::-moz-range-thumb{
 .crop-area{flex:1;min-height:0;overflow:hidden;border-radius:var(--r-sm);background:#06070f}
 .crop-area img{display:block;max-width:100%}
 
+/* ── СТРАНИЦЫ KINDLE ── */
+.pg-switch{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0;cursor:pointer}
+.pg-switch input{position:absolute;opacity:0;width:0;height:0}
+.pg-switch span{position:absolute;inset:0;border-radius:24px;background:rgba(255,255,255,.12);border:1px solid var(--border);transition:background .2s,border-color .2s}
+.pg-switch span::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
+.pg-switch input:checked+span{background:var(--blue);border-color:var(--blue)}
+.pg-switch input:checked+span::after{transform:translateX(18px)}
+.pgk-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pgk-row .fg{flex:1;min-width:180px}
+.pgk-status{font-size:12px;color:var(--text2);line-height:1.6;padding:9px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px}
+.pgk-body.off .pgk-row,.pgk-body.off .hint{opacity:.4;pointer-events:none}
+
 /* ── RESPONSIVE ── */
 @media(max-width:860px){
   .ced{grid-template-columns:1fr}
@@ -847,6 +859,26 @@ input[type=range]::-moz-range-thumb{
     </div>
     <div class="pbar" id="spbar"><div class="pfill" id="spfill"></div></div>
   </div>
+
+  <!-- Страницы Kindle -->
+  <div class="card" id="spg" style="display:none;margin-top:14px">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(245,158,11,.15);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+      <span class="card-title-text">Страницы Kindle</span>
+      <label class="pg-switch" title="Включить или выключить разбивку на страницы"><input type="checkbox" id="pg-on" checked onchange="pgToggle('ed')"/><span></span></label>
+    </div>
+    <div class="card-body pgk-body" id="pg-body">
+      <div class="pgk-row">
+        <div class="fg">
+          <label class="flabel">Символов на страницу (с пробелами)</label>
+          <input type="number" id="pg-thr" min="300" max="20000" step="50" value="1800" oninput="pgThrChanged('ed')"/>
+        </div>
+        <button class="btn btn-glass btn-sm" id="pg-recalc" onclick="pgRecalc('ed')">Пересчитать</button>
+      </div>
+      <div class="pgk-status" id="pg-status"></div>
+      <div class="hint">Страница заканчивается только между словами. Номера страниц в тексте не видны — Kindle показывает их вместо «места». Карта страниц хранится отдельно от оглавления.</div>
+    </div>
+  </div>
 </div>
 
 <!-- ════════════════ ОБЪЕДИНЕНИЕ ════════════════ -->
@@ -1054,6 +1086,26 @@ input[type=range]::-moz-range-thumb{
       <button class="btn btn-glass" onclick="resetMg()">Сбросить</button>
     </div>
     <div class="pbar" id="mpbar"><div class="pfill" id="mpfill"></div></div>
+  </div>
+
+  <!-- Страницы Kindle -->
+  <div class="card" id="mgpg" style="display:none;margin-top:14px">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(245,158,11,.15);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+      <span class="card-title-text">Страницы Kindle</span>
+      <label class="pg-switch" title="Включить или выключить разбивку на страницы"><input type="checkbox" id="mgpg-on" checked onchange="pgToggle('mg')"/><span></span></label>
+    </div>
+    <div class="card-body pgk-body" id="mgpg-body">
+      <div class="pgk-row">
+        <div class="fg">
+          <label class="flabel">Символов на страницу (с пробелами)</label>
+          <input type="number" id="mgpg-thr" min="300" max="20000" step="50" value="1800" oninput="pgThrChanged('mg')"/>
+        </div>
+        <button class="btn btn-glass btn-sm" id="mgpg-recalc" onclick="pgRecalc('mg')">Пересчитать</button>
+      </div>
+      <div class="pgk-status" id="mgpg-status"></div>
+      <div class="hint">Страница заканчивается только между словами. Номера страниц в тексте не видны — Kindle показывает их вместо «места». Карта страниц хранится отдельно от оглавления.</div>
+    </div>
   </div>
 </div>
 
@@ -1770,6 +1822,7 @@ async function loadEpub(files){
       if(cf){const b=await cf.async('blob');S.rawImg=await createImageBitmap(b);}
     }
     show('smeta');show('scover');show('ssave');
+    pgOnLoad(zip,op,od);
     document.getElementById('bcrop').style.display='inline-flex';
     initCanvas();
     toast('Файл загружен','ok');
@@ -2310,6 +2363,17 @@ async function saveEpub(){
       }
     }
 
+    // Карта страниц Kindle
+    let pgMsg='';
+    if(pgOn('ed')){
+      try{
+        const r=await pgApplyBook(zip,S.opfPath,od,pgThr('ed'),PGS.ed.force);
+        if(r.ok) pgMsg=r.reused?` Карта страниц сохранена: ${r.count} стр.`:` Страниц Kindle: ${r.count}.`;
+        else if(r.reason==='nolist') pgMsg=' Карту страниц записать некуда (нет nav/NCX).';
+        if(r.skipped) pgMsg+=` Файлов без меток: ${r.skipped}.`;
+      }catch(e){console.error(e);pgMsg=' Карта страниц не создана: '+e.message;}
+    }
+
     zip.file(S.opfPath, new XMLSerializer().serializeToString(od));
     const out=await zip.generateAsync(
       {type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE',compressionOptions:{level:6}},
@@ -2318,7 +2382,10 @@ async function saveEpub(){
     const t=safeName(title)||'epub';
     const a=safeName(author);
     dl(out, a?`${t} - ${a}.epub`:`${t}.epub`);
-    toast('Файл сохранён!','ok');
+    toast('Файл сохранён!'+pgMsg,'ok');
+    PGS.ed.force=false;PGS.ed.count=null;
+    try{PGS.ed.det=await pgDetect(zip,S.opfPath,od);}catch(e){}
+    pgRender('ed');
   }catch(e){toast('Ошибка: '+e.message,'err');console.error(e);}
   finally{setLd('sload','bsave',false);stopPb('spbar','spfill');}
 }
@@ -2368,7 +2435,8 @@ async function renderFinal(srcBitmap){
 function resetEd(){
   S.zip=null;S.opfPath=null;S.fname=null;S.coverPathInZip=null;S.coverItemId=null;
   S.rawImg=null;S.croppedImg=null;S.layers=[];S.selId=null;
-  hide('emeta');hide('smeta');hide('scover');hide('ssave');hide('ppanel');
+  hide('emeta');hide('smeta');hide('scover');hide('ssave');hide('ppanel');hide('spg');
+  PGS.ed.force=false;PGS.ed.count=null;PGS.ed.det=null;
   document.getElementById('dinput').value='';document.getElementById('cfile').value='';
   exitCropMode();renderLL();ctx.clearRect(0,0,cvs.width,cvs.height);
 }
@@ -2390,7 +2458,8 @@ async function loadMergeFiles(files){
       const ab=await f.arrayBuffer(),zip=await JSZip.loadAsync(ab);
       const op=await findOpf(zip);
       const od=new DOMParser().parseFromString(await zip.file(op).async('string'),'application/xml');
-      S.mg.files.push({name:f.name,zip,opfPath:op,opfDoc:od,meta:parseMeta(od)});
+      let pgDet=null;try{pgDet=await pgDetect(zip,op,od);}catch(e){}
+      S.mg.files.push({name:f.name,zip,opfPath:op,opfDoc:od,meta:parseMeta(od),pgDet});
       added++;
     }catch(e){toast(`Ошибка: ${f.name}`,'err');}
   }
@@ -2398,6 +2467,7 @@ async function loadMergeFiles(files){
   renderML();
   updateMgMeta();
   show('smord');show('smset');show('smcover');show('smbtn');setTimeout(mgInitHistory,100);
+  show('mgpg');PGS.mg.count=null;pgRender('mg');
   toast(`Добавлено: ${added}. Всего: ${S.mg.files.length}`,'ok');
 }
 
@@ -2443,7 +2513,8 @@ function rmMg(i){
   updateMgMeta();
   // Скрываем объединить если осталась 1 или 0 книга
   if(S.mg.files.length<2) hide('smbtn');
-  if(!S.mg.files.length){hide('smord');hide('smset');hide('smcover');}
+  if(!S.mg.files.length){hide('smord');hide('smset');hide('smcover');hide('mgpg');}
+  PGS.mg.count=null;pgRender('mg');
 }
 
 let _ds=null;
@@ -2840,6 +2911,7 @@ async function execMerge(){
     oz.file('mimetype','application/epub+zip',{compression:'STORE'});
     oz.file('META-INF/container.xml','<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
     const mf={},sp=[],tc=[];
+    const pgBooks=[];
     let ci=0,ii=0,csi=0,fi=0;
     for(const bk of S.mg.files){
       const{zip,opfPath:op,opfDoc:od,meta}=bk;
@@ -2861,7 +2933,19 @@ async function execMerge(){
         else if(mt==='text/css'||mt==='text/x-css'){csi++;const nh=`css/s${String(csi).padStart(3,'0')}.css`;hm[href]=nh;oz.file(`OEBPS/${nh}`,data);mf[`css${csi}`]={href:nh,mediaType:'text/css'};}
         else if(mt.includes('font')||mt.includes('opentype')||mt.includes('sfnt')){fi++;const ext=href.split('.').pop()||'ttf',nh=`fonts/f${String(fi).padStart(3,'0')}.${ext}`;hm[href]=nh;oz.file(`OEBPS/${nh}`,data);mf[`font${fi}`]={href:nh,mediaType:mt};}
       }
+      const spStart=sp.length;
       for(const ref of Array.from(od.querySelectorAll('spine itemref'))){const it=od.querySelector(`manifest item[id="${ref.getAttribute('idref')}"]`);if(!it)continue;const nh=hm[it.getAttribute('href')||''];if(nh&&nh.startsWith('chapters/'))sp.push(nh);}
+      // Страницы Kindle: главы этой книги и её собственная карта (если есть)
+      {
+        const pb={spine:sp.slice(spStart),entries:null};
+        let det=bk.pgDet;
+        if(det===undefined){try{det=await pgDetect(zip,op,od);}catch(e){det=null;}}
+        if(det&&det.entries.length){
+          const absMap={};for(const [h,nh] of Object.entries(hm)) absMap[pgJoin(dir,h).path]=nh;
+          pb.entries=det.entries.map(e=>absMap[e.path]?{label:e.label,path:'OEBPS/'+absMap[e.path],frag:e.frag}:null).filter(Boolean);
+        }
+        pgBooks.push(pb);
+      }
       const btoc=[];
       const ncxid=od.querySelector('spine')?.getAttribute('toc')||'';
       const ncxit=ncxid?od.querySelector(`manifest item[id="${ncxid}"]`):null;
@@ -2870,7 +2954,18 @@ async function execMerge(){
       tc.push({label:meta.title||bk.name,href:btoc[0]?.href||'',children:btoc,_bookTitle:meta.title||bk.name});
       document.getElementById('mpfill').style.width=Math.round((S.mg.files.indexOf(bk)+1)/S.mg.files.length*75)+'%';
     }
-    oz.file('OEBPS/toc.ncx',bldNcx(T,tc));oz.file('OEBPS/nav.xhtml',bldNav(T,tc));
+    // Карта страниц Kindle: своя карта книги используется, иначе создаётся новая; нумерация сквозная
+    const pgAll=[];let pgSkipped=0;
+    if(pgOn('mg')){
+      const thr=pgThr('mg');let num=1;
+      for(const b of pgBooks){
+        if(b.entries&&b.entries.length&&!PGS.mg.force){b.entries.forEach(e=>pgAll.push({label:String(num++),path:e.path,frag:e.frag}));}
+        else{const r=await pgGenerate(oz,b.spine.map(h=>'OEBPS/'+h),thr,{write:true,startNum:num,epub3:true});pgAll.push(...r.pages);num=r.next;pgSkipped+=r.skipped;}
+      }
+    }
+    let ncxStr=bldNcx(T,tc), navStr=bldNav(T,tc);
+    if(pgAll.length){ncxStr=pgInjectNcx(ncxStr,pgAll,'OEBPS/toc.ncx');navStr=pgInjectNav(navStr,pgAll,'OEBPS/nav.xhtml');}
+    oz.file('OEBPS/toc.ncx',ncxStr);oz.file('OEBPS/nav.xhtml',navStr);
     mf['ncx']={href:'toc.ncx',mediaType:'application/x-dtbncx+xml'};
     mf['nav']={href:'nav.xhtml',mediaType:'application/xhtml+xml',properties:'nav'};
     // Обложка итоговой книги (если задана)
@@ -2883,7 +2978,7 @@ async function execMerge(){
     oz.file('OEBPS/content.opf',bldOpf(T,A,mf,sp));
     document.getElementById('mpfill').style.width='85%';
     const blob=await oz.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE',compressionOptions:{level:6}});
-    dl(blob,FN);toast('Объединение завершено!','ok');
+    dl(blob,FN);toast('Объединение завершено!'+(pgAll.length?` Страниц Kindle: ${pgAll.length}.`:'')+(pgSkipped?` Файлов без меток: ${pgSkipped}.`:''),'ok');
   }catch(e){toast('Ошибка: '+e.message,'err');console.error(e);}
   finally{setLd('mload','bmerge',false);stopPb('mpbar','mpfill');}
 }
@@ -2922,7 +3017,8 @@ function resetMg(){
   S.mg.files=[];
   S.mg.rawImg=null; S.mg.croppedImg=null; S.mg.layers=[]; S.mg.selId=null;
   if(S.mg.cropInst){S.mg.cropInst.destroy();S.mg.cropInst=null;}
-  hide('smord');hide('smset');hide('smcover');hide('smbtn');hide('mg-ppanel');
+  hide('smord');hide('smset');hide('smcover');hide('smbtn');hide('mg-ppanel');hide('mgpg');
+  PGS.mg.force=false;PGS.mg.count=null;
   document.getElementById('minput').value='';
   document.getElementById('minput2').value='';
   document.getElementById('mlist').innerHTML='';
@@ -3974,12 +4070,309 @@ async function renderFinalWithMasks(srcBitmap){
 }
 
 // ═══════════════════════════════════════════════
+// СТРАНИЦЫ KINDLE — карта страниц (page-list / NCX pageList)
+// Метки — пустые невидимые <span class="kpage">, текст книги не меняется.
+// ═══════════════════════════════════════════════
+const PG_NS={X:'http://www.w3.org/1999/xhtml',E:'http://www.idpf.org/2007/ops',XMLNS:'http://www.w3.org/2000/xmlns/'};
+const PGS={ed:{force:false,det:null,count:null,countThr:0},mg:{force:false,count:null,countThr:0}};
+const PG_SRC={nav:'nav page-list',ncx:'NCX pageList',pagemap:'page-map'};
+
+function pgEl(k,n){return document.getElementById((k==='ed'?'pg-':'mgpg-')+n);}
+function pgOn(k){const e=pgEl(k,'on');return !e||e.checked;}
+function pgThr(k){let v=parseInt(pgEl(k,'thr')?.value,10);if(!isFinite(v))v=1800;return Math.max(300,Math.min(20000,v));}
+function pgSaveSettings(k){try{localStorage.setItem('pg-'+k+'-on',pgOn(k)?'1':'0');localStorage.setItem('pg-'+k+'-thr',String(pgThr(k)));}catch(e){}}
+function pgLoadSettings(){
+  ['ed','mg'].forEach(k=>{
+    try{
+      const on=localStorage.getItem('pg-'+k+'-on'), t=localStorage.getItem('pg-'+k+'-thr');
+      if(on!==null&&pgEl(k,'on')) pgEl(k,'on').checked=(on==='1');
+      if(t&&pgEl(k,'thr')) pgEl(k,'thr').value=t;
+    }catch(e){}
+    pgUiState(k); pgRender(k);
+  });
+}
+function pgUiState(k){const b=pgEl(k,'body');if(b)b.classList.toggle('off',!pgOn(k));}
+function pgToggle(k){pgSaveSettings(k);pgUiState(k);pgRender(k);}
+function pgThrChanged(k){pgSaveSettings(k);pgRender(k);}
+
+// ── пути внутри zip ──
+function pgDecode(s){try{return decodeURIComponent(s);}catch(e){return s;}}
+function pgDirOf(p){const i=String(p).lastIndexOf('/');return i<0?'':p.slice(0,i);}
+function pgJoin(dir,href){
+  const parts0=String(href||'').split('#');const file=parts0.shift();const frag=parts0.join('#');
+  const parts=(dir?dir.split('/'):[]).concat(file.split('/').map(pgDecode));
+  const out=[];for(const p of parts){if(!p||p==='.')continue;if(p==='..')out.pop();else out.push(p);}
+  return {path:out.join('/'),frag};
+}
+function pgRel(from,to){
+  const f=pgDirOf(from).split('/').filter(Boolean), t=String(to).split('/');
+  let i=0;while(i<f.length&&i<t.length-1&&f[i]===t[i])i++;
+  return '../'.repeat(f.length-i)+t.slice(i).map(encodeURIComponent).join('/');
+}
+function pgUnesc(s){return String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&');}
+function pgText(s){return pgUnesc(String(s).replace(/<[^>]+>/g,'')).replace(/\s+/g,' ').trim();}
+
+// ── поиск существующей карты страниц ──
+async function pgDetect(zip,opfPath,od){
+  const dir=opfDirOf(opfPath);
+  const items=[...od.querySelectorAll('manifest item')];
+  const navIt=items.find(it=>(it.getAttribute('properties')||'').split(/\s+/).includes('nav'));
+  const tocId=od.querySelector('spine')?.getAttribute('toc')||'';
+  const ncxIt=(tocId&&items.find(it=>it.getAttribute('id')===tocId))||items.find(it=>it.getAttribute('media-type')==='application/x-dtbncx+xml');
+  const pmIt=items.find(it=>it.getAttribute('media-type')==='application/oebps-page-map+xml');
+  const navPath=navIt?pgJoin(dir,navIt.getAttribute('href')).path:null;
+  const ncxPath=ncxIt?pgJoin(dir,ncxIt.getAttribute('href')).path:null;
+  const res={navPath,ncxPath,entries:[],source:null};
+  const read=async p=>{const f=p&&zip.file(p);return f?await f.async('string'):null;};
+
+  const navStr=await read(navPath);
+  if(navStr){
+    const m=navStr.match(/<nav\b[^>]*page-list[^>]*>[\s\S]*?<\/nav>/i);
+    if(m){
+      const d=pgDirOf(navPath);
+      for(const a of m[0].matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
+        const r=pgJoin(d,pgUnesc(a[1]));res.entries.push({label:pgText(a[2]),path:r.path,frag:r.frag});
+      }
+      if(res.entries.length){res.source='nav';return res;}
+    }
+  }
+  const ncxStr=await read(ncxPath);
+  if(ncxStr){
+    const m=ncxStr.match(/<pageList\b[\s\S]*?<\/pageList>/i);
+    if(m){
+      const d=pgDirOf(ncxPath);
+      for(const pt of m[0].matchAll(/<pageTarget\b[\s\S]*?<\/pageTarget>/gi)){
+        const lab=(pt[0].match(/<text>([\s\S]*?)<\/text>/i)||[])[1]||'';
+        const src=(pt[0].match(/<content\b[^>]*src\s*=\s*["']([^"']+)["']/i)||[])[1];
+        if(!src) continue;
+        const r=pgJoin(d,pgUnesc(src));res.entries.push({label:pgText(lab),path:r.path,frag:r.frag});
+      }
+      if(res.entries.length){res.source='ncx';return res;}
+    }
+  }
+  if(pmIt){
+    const p=pgJoin(dir,pmIt.getAttribute('href')).path;const s=await read(p);
+    if(s){
+      const d=pgDirOf(p);
+      for(const pg of s.matchAll(/<page\b[^>]*>/gi)){
+        const name=(pg[0].match(/name\s*=\s*["']([^"']*)["']/i)||[])[1]||'';
+        const href=(pg[0].match(/href\s*=\s*["']([^"']+)["']/i)||[])[1];
+        if(!href) continue;
+        const r=pgJoin(d,pgUnesc(href));res.entries.push({label:pgUnesc(name),path:r.path,frag:r.frag});
+      }
+      if(res.entries.length){res.source='pagemap';return res;}
+    }
+  }
+  return res;
+}
+
+// Главы книги в порядке чтения (без nav и linear="no")
+function pgSpineDocs(od,opfPath){
+  const dir=opfDirOf(opfPath);const items=[...od.querySelectorAll('manifest item')];const out=[];
+  for(const ref of od.querySelectorAll('spine itemref')){
+    if((ref.getAttribute('linear')||'').toLowerCase()==='no') continue;
+    const idref=ref.getAttribute('idref')||'';
+    const it=items.find(x=>x.getAttribute('id')===idref);if(!it) continue;
+    if(!/x?html/i.test(it.getAttribute('media-type')||'')) continue;
+    if((it.getAttribute('properties')||'').split(/\s+/).includes('nav')) continue;
+    out.push(pgJoin(dir,it.getAttribute('href')).path);
+  }
+  return out;
+}
+
+// Один символ: true — здесь можно закончить страницу (после пробела)
+function pgStep(st,ch,thr){
+  const sp=/\s/.test(ch);
+  if(sp){ if(st.lastSpace) return false; st.lastSpace=true; } else st.lastSpace=false;
+  st.acc++;
+  if(st.acc>=thr) st.pending=true;
+  return st.pending && sp && ch!==' ' && ch!==' ';   // неразрывные пробелы не рвём
+}
+const PG_NOHOLD=new Set(['table','thead','tbody','tfoot','tr','colgroup','ul','ol','dl','select','optgroup','html','head','ruby']);
+function pgSkip(node,hns){
+  for(let p=node.parentNode;p&&p.nodeType===1;p=p.parentNode){
+    if(p.namespaceURI!==hns) return true;                         // svg, math
+    const ln=p.localName;
+    if(ln==='script'||ln==='style'||ln==='template'||ln==='rt'||ln==='rp') return true;
+    if(ln==='body') return false;
+  }
+  return false;
+}
+function pgMarker(doc,hns,num,epub3){
+  const s=hns?doc.createElementNS(hns,'span'):doc.createElement('span');
+  s.setAttribute('id','kpage-'+num);
+  s.setAttribute('class','kpage');
+  s.setAttribute('title',String(num));
+  if(epub3){
+    s.setAttributeNS(PG_NS.E,'epub:type','pagebreak');
+    s.setAttribute('role','doc-pagebreak');
+    s.setAttribute('aria-label',String(num));
+  }
+  return s;
+}
+
+// Разбивка на страницы. write=false — только подсчёт.
+async function pgGenerate(zip,docPaths,thr,{write=false,startNum=1,epub3=true}={}){
+  const st={acc:0,pending:false,lastSpace:true,num:startNum,started:false};
+  const pages=[];let skipped=0;
+  for(const path of docPaths){
+    const f=zip.file(path);if(!f) continue;
+    const src=await f.async('string');
+    let doc=null;
+    try{doc=new DOMParser().parseFromString(src,'application/xhtml+xml');if(doc.getElementsByTagName('parsererror').length)doc=null;}catch(e){doc=null;}
+    const body=doc&&(doc.getElementsByTagNameNS(PG_NS.X,'body')[0]||doc.getElementsByTagName('body')[0]);
+    if(!body){
+      // Файл не читается как XHTML: учитываем его объём, но метки не ставим
+      skipped++;
+      const txt=pgUnesc(src.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' '));
+      for(const ch of txt) pgStep(st,ch,thr);
+      continue;
+    }
+    const hns=body.namespaceURI;
+    let dirty=false;
+    if(write){
+      const old=[...body.getElementsByTagName('span')].filter(s=>(' '+(s.getAttribute('class')||'')+' ').includes(' kpage '));
+      old.forEach(s=>s.parentNode.removeChild(s));
+      if(old.length){body.normalize();dirty=true;}
+    }
+    const marks=[];
+    if(!st.started||st.pending){
+      marks.push({node:null,num:st.num});
+      pages.push({label:String(st.num),path,frag:'kpage-'+st.num});
+      st.num++;st.started=true;st.pending=false;st.acc=0;st.lastSpace=true;
+    }
+    const nodes=[];
+    const w=doc.createTreeWalker(body,NodeFilter.SHOW_TEXT);
+    let n;while((n=w.nextNode())){if(!pgSkip(n,hns))nodes.push(n);}
+    for(const node of nodes){
+      const t=node.nodeValue;
+      const par=node.parentNode;
+      const canHold=par&&par.namespaceURI===hns&&!PG_NOHOLD.has(par.localName);
+      for(let i=0;i<t.length;i++){
+        if(pgStep(st,t[i],thr)&&canHold){
+          marks.push({node,offset:i+1,num:st.num});
+          pages.push({label:String(st.num),path,frag:'kpage-'+st.num});
+          st.num++;st.pending=false;st.acc=0;
+        }
+      }
+    }
+    if(write&&(marks.length||dirty)){
+      const root=doc.documentElement;
+      if(epub3&&hns===PG_NS.X&&!root.getAttribute('xmlns:epub')) root.setAttributeNS(PG_NS.XMLNS,'xmlns:epub',PG_NS.E);
+      for(let j=marks.length-1;j>=0;j--){
+        const m=marks[j];const span=pgMarker(doc,hns,m.num,epub3);
+        if(!m.node){body.insertBefore(span,body.firstChild);continue;}
+        const nd=m.node;
+        if(m.offset>=nd.nodeValue.length) nd.parentNode.insertBefore(span,nd.nextSibling);
+        else{const rest=nd.splitText(m.offset);nd.parentNode.insertBefore(span,rest);}
+      }
+      let out=new XMLSerializer().serializeToString(root);
+      out=out.replace(/<span([^>]*\bkpage\b[^>]*?)\s*\/>/g,'<span$1></span>');   // без самозакрывающихся span
+      const pro=src.match(/^[\s\S]*?(?=<(?:[A-Za-z_][\w.-]*:)?html\b)/i);
+      zip.file(path,(pro?pro[0]:'<?xml version="1.0" encoding="utf-8"?>\n')+out);
+    }
+  }
+  return {pages,next:st.num,skipped};
+}
+
+// ── запись карты: отдельный <nav epub:type="page-list" hidden> и NCX <pageList> ──
+function pgInjectNav(str,entries,navPath){
+  let s=str.replace(/<nav\b[^>]*page-list[^>]*>[\s\S]*?<\/nav>\s*/gi,'');
+  if(!/xmlns:epub\s*=/.test(s)) s=s.replace(/<html\b/i,'<html xmlns:epub="http://www.idpf.org/2007/ops"');
+  const lis=entries.map(e=>`<li><a href="${esc(pgRel(navPath,e.path)+(e.frag?'#'+e.frag:''))}">${esc(e.label)}</a></li>`).join('');
+  const block=`<nav epub:type="page-list" id="kindle-page-list" hidden="hidden"><h2>Страницы</h2><ol>${lis}</ol></nav>`;
+  return /<\/body>/i.test(s)?s.replace(/<\/body>/i,block+'</body>'):s;
+}
+function pgInjectNcx(str,entries,ncxPath){
+  let s=str.replace(/<pageList\b[\s\S]*?<\/pageList>\s*/gi,'');
+  let maxPO=0;for(const m of s.matchAll(/playOrder\s*=\s*["'](\d+)["']/g)) maxPO=Math.max(maxPO,+m[1]);
+  const pts=entries.map((e,i)=>{
+    const v=parseInt(e.label,10);const num=isFinite(v)&&String(v)===e.label;
+    return `<pageTarget id="kpt${i+1}" type="${num?'normal':'front'}"${num?` value="${v}"`:''} playOrder="${maxPO+i+1}"><navLabel><text>${esc(e.label)}</text></navLabel><content src="${esc(pgRel(ncxPath,e.path)+(e.frag?'#'+e.frag:''))}"/></pageTarget>`;
+  }).join('');
+  const block=`<pageList><navLabel><text>Страницы</text></navLabel>${pts}</pageList>`;
+  if(/<\/navMap>/i.test(s)) s=s.replace(/<\/navMap>/i,'</navMap>'+block);
+  else s=s.replace(/<\/ncx>/i,block+'</ncx>');
+  const nums=entries.map(e=>parseInt(e.label,10)).filter(isFinite);const maxN=nums.length?Math.max(...nums):0;
+  s=s.replace(/(<meta\s+name=["']dtb:totalPageCount["']\s+content=["'])[^"']*(["'])/i,`$1${entries.length}$2`)
+     .replace(/(<meta\s+name=["']dtb:maxPageNumber["']\s+content=["'])[^"']*(["'])/i,`$1${maxN}$2`);
+  return s;
+}
+async function pgWriteLists(zip,entries,navPath,ncxPath){
+  if(navPath&&zip.file(navPath)) zip.file(navPath,pgInjectNav(await zip.file(navPath).async('string'),entries,navPath));
+  if(ncxPath&&zip.file(ncxPath)) zip.file(ncxPath,pgInjectNcx(await zip.file(ncxPath).async('string'),entries,ncxPath));
+}
+
+// Применение к одной книге (вкладка «Редактор»)
+async function pgApplyBook(zip,opfPath,od,thr,force){
+  const det=await pgDetect(zip,opfPath,od);
+  if(!det.navPath&&!det.ncxPath) return {ok:false,reason:'nolist'};
+  const epub3=/^3/.test(od.documentElement.getAttribute('version')||'');
+  let entries,reused=false,skipped=0;
+  if(det.entries.length&&!force){entries=det.entries;reused=true;}
+  else{const r=await pgGenerate(zip,pgSpineDocs(od,opfPath),thr,{write:true,startNum:1,epub3});entries=r.pages;skipped=r.skipped;}
+  if(!entries.length) return {ok:false,reason:'empty'};
+  await pgWriteLists(zip,entries,det.navPath,det.ncxPath);
+  return {ok:true,count:entries.length,reused,source:det.source,skipped};
+}
+
+// ── статус и кнопка «Пересчитать» ──
+function pgRender(k){
+  const st=pgEl(k,'status');if(!st) return;
+  const thr=pgThr(k), P=PGS[k];
+  const cnt=(P.count!=null&&P.countThr===thr)?P.count:null;
+  if(!pgOn(k)){st.textContent='Разбивка выключена — карта страниц в книге не изменится.';return;}
+  if(k==='ed'){
+    const d=P.det;
+    if(!d){st.textContent='Загрузите книгу.';return;}
+    if(!d.navPath&&!d.ncxPath){st.textContent='В книге нет оглавления nav или NCX — карту страниц записать некуда.';return;}
+    if(P.force){st.textContent=`Карта будет пересчитана при сохранении: по ${thr} символов на страницу`+(cnt!=null?` — ${cnt} стр.`:'.');return;}
+    if(d.entries.length){st.textContent=`В книге уже есть карта страниц (${PG_SRC[d.source]}): ${d.entries.length} стр. Она сохранится без изменений. Чтобы разбить заново по порогу, нажмите «Пересчитать».`;return;}
+    st.textContent=`Карты страниц в книге нет — при сохранении она будет создана по ${thr} символов на страницу.`;
+    return;
+  }
+  const files=S.mg.files;
+  if(!files.length){st.textContent='Добавьте книги.';return;}
+  if(P.force){st.textContent=`Все книги будут разбиты заново по ${thr} символов на страницу`+(cnt!=null?` — всего ${cnt} стр.`:'.')+' Нумерация сквозная.';return;}
+  const withMap=files.filter(f=>f.pgDet&&f.pgDet.entries.length).length;
+  if(withMap===files.length) st.textContent='Во всех книгах уже есть своя карта страниц — она будет использована, нумерация станет сквозной.';
+  else if(withMap) st.textContent=`Карта страниц есть в ${withMap} из ${files.length} книг — она будет использована; для остальных создадим новую по ${thr} символов. Нумерация сквозная.`;
+  else st.textContent=`Карт страниц в книгах нет — при объединении будет создана новая по ${thr} символов на страницу.`;
+}
+async function pgRecalc(k){
+  if(!pgOn(k)){toast('Сначала включите разбивку','err');return;}
+  const btn=pgEl(k,'recalc');if(btn)btn.disabled=true;
+  try{
+    const thr=pgThr(k);let total=0;
+    if(k==='ed'){
+      if(!S.zip){toast('Сначала загрузите книгу','err');return;}
+      const od=new DOMParser().parseFromString(await S.zip.file(S.opfPath).async('string'),'application/xml');
+      total=(await pgGenerate(S.zip,pgSpineDocs(od,S.opfPath),thr,{write:false})).pages.length;
+    } else {
+      if(!S.mg.files.length){toast('Сначала добавьте книги','err');return;}
+      for(const bk of S.mg.files) total+=(await pgGenerate(bk.zip,pgSpineDocs(bk.opfDoc,bk.opfPath),thr,{write:false})).pages.length;
+    }
+    PGS[k].force=true;PGS[k].count=total;PGS[k].countThr=thr;
+    pgRender(k);
+    toast(`Пересчитано: ${total} стр. Применится при ${k==='ed'?'сохранении':'объединении'}.`,'ok');
+  }catch(e){toast('Ошибка пересчёта: '+e.message,'err');console.error(e);}
+  finally{if(btn)btn.disabled=false;}
+}
+async function pgOnLoad(zip,op,od){
+  PGS.ed.force=false;PGS.ed.count=null;PGS.ed.det=null;
+  show('spg');pgRender('ed');
+  try{PGS.ed.det=await pgDetect(zip,op,od);}catch(e){console.warn(e);PGS.ed.det={navPath:null,ncxPath:null,entries:[],source:null};}
+  pgRender('ed');
+}
+
+// ═══════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════
 initCanvas();
 loadFontData();
 setTimeout(()=>{ histSnapshot(); histBtns(); },300);
 updBrush();
+pgLoadSettings();
 </script>
 </body>
 </html>
