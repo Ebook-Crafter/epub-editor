@@ -636,6 +636,32 @@ input[type=range]::-moz-range-thumb{
       <span class="card-title-text">Файл</span>
     </div>
     <div class="card-body">
+<div class="bgrp" style="margin:0 0 12px">
+<button type="button" class="btn btn-blue" id="disk" aria-pressed="true" onclick="ficTab(false)">С устройства</button>
+<button type="button" class="btn btn-glass" id="online" aria-pressed="false" onclick="ficTab(true)">С Фикбука</button>
+</div>
+<form id="ficForm" hidden autocomplete="off">
+<label class="fg">Ссылка на работу
+<input type="text" inputmode="url" id="ficLink" required autocapitalize="none" spellcheck="false" placeholder="https://ficbook.net/readfic/…" style="font-size:16px"></label>
+<details id="config" style="margin:14px 0">
+<summary style="cursor:pointer;color:var(--text)">Настройки Scrape.do</summary>
+<div class="fg" style="margin:12px 0;gap:10px">
+<label for="ficKey">API-ключ Scrape.do</label>
+<input type="password" id="ficKey" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Вставьте ключ" style="font:inherit;font-size:16px;color:inherit;background:rgba(255,255,255,.05);border:1px solid var(--border-light);border-radius:8px;padding:10px;width:100%">
+<label><input type="checkbox" id="ficRemember"> Запомнить в этом браузере</label>
+<small style="color:var(--text2)">Без галочки ключ действует до перезагрузки страницы. С галочкой он хранится без шифрования и доступен скриптам сайта. Используйте только на личном устройстве.</small>
+<div class="bgrp"><button class="btn btn-glass btn-sm" type="button" id="ficSave">Применить</button>
+<button class="btn btn-glass btn-sm" type="button" id="ficForget">Удалить ключ</button></div>
+</div></details>
+<div class="bgrp">
+<button class="btn btn-blue" id="ficGo">Загрузить EPUB</button>
+<button class="btn btn-glass" type="button" id="ficTest">Проверить ссылку</button>
+<button class="btn btn-glass" type="button" id="ficStop" style="display:none">Отменить</button>
+</div>
+<div style="font-size:12px;color:var(--text2);margin-top:10px">Проверка отправляет один запрос в Scrape.do. Загрузка вместе с обложкой — до четырёх. Применяется тариф сервиса.</div>
+<div id="ficStatus" role="status" style="font-size:13px;margin:8px 0;overflow-wrap:anywhere"></div>
+<a id="manual" hidden target="_blank" rel="noopener noreferrer" style="color:#92bfff">Открыть скачивание на Фикбуке ↗</a>
+</form>
       <div class="dz" id="ddrop">
         <input type="file" id="dinput" accept=".epub"/>
         <div class="dz-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor"/><polyline points="17 8 12 3 7 8" stroke="currentColor"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"/></svg></div>
@@ -687,7 +713,7 @@ input[type=range]::-moz-range-thumb{
             <span style="font-size:11px;color:var(--text3)">Соотношение:</span>
             <select id="aratio" style="width:auto;padding:6px 10px;font-size:12px" onchange="onRatioChange()">
               <option value="0.6667">2 : 3 — книга</option>
-              <option value="0.636">0.636 — стандарт</option>
+              <option value="0.636" selected>0.636 — стандарт</option>
               <option value="0.7403">1072 × 1448 — Kindle</option>
               <option value="0.75">3 : 4</option>
               <option value="1">1 : 1</option>
@@ -954,7 +980,7 @@ input[type=range]::-moz-range-thumb{
             <span style="font-size:11px;color:var(--text3)">Соотношение:</span>
             <select id="mg-aratio" style="width:auto;padding:6px 10px;font-size:12px" onchange="mgOnRatioChange()">
               <option value="0.6667">2 : 3 — книга</option>
-              <option value="0.636">0.636 — стандарт</option>
+              <option value="0.636" selected>0.636 — стандарт</option>
               <option value="0.7403">1072 × 1448 — Kindle</option>
               <option value="0.75">3 : 4</option>
               <option value="1">1 : 1</option>
@@ -1774,7 +1800,8 @@ async function findOpf(zip){
   return rf.getAttribute('full-path');
 }
 function opfDirOf(p){const a=p.split('/');a.pop();return a.join('/');}
-function parseMeta(d){return{title:d.querySelector('title')?.textContent.trim()||'',author:d.querySelector('creator')?.textContent.trim()||''};}
+function dcField(d,tag){return d.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/',tag)[0]||d.querySelector(tag);}
+function parseMeta(d){return{title:dcField(d,'title')?.textContent.trim()||'',author:dcField(d,'creator')?.textContent.trim()||''};}
 function findCoverInfo(od,dir){
   const mc=od.querySelector('meta[name="cover"]');
   if(mc){const id=mc.getAttribute('content'),it=od.querySelector(`item[id="${id}"]`);if(it){const h=it.getAttribute('href');return{pathInZip:dir?`${dir}/${h}`:h,itemId:id,href:h};}}
@@ -1785,7 +1812,7 @@ function findCoverInfo(od,dir){
 function setOrCreate(doc,tag,val){
   if(!val) return;
   const NS='http://purl.org/dc/elements/1.1/';
-  let el=doc.querySelector(tag);
+  let el=dcField(doc,tag);
   if(el){el.textContent=val;return;}
   const meta=doc.querySelector('metadata');if(!meta) return;
   el=doc.createElementNS(NS,`dc:${tag}`);el.textContent=val;meta.appendChild(el);
@@ -1794,7 +1821,193 @@ function setOrCreate(doc,tag,val){
 // ═══════════════════════════════════════════════
 // LOAD EPUB
 // ═══════════════════════════════════════════════
-async function loadEpub(files){
+const fe=id=>document.getElementById(id);
+const ficInfo=msg=>fe('ficStatus').textContent=msg;
+const ficStore='epub-editor.scrapedo.v1';
+let ficRequest=null,ficCache=null;
+function ficTab(on){
+  fe('ficForm').hidden=!on;
+  fe('ddrop').style.display=on?'none':'';
+  for(const id of ['online','disk']){
+    const selected=(id==='online')===on;
+    fe(id).className='btn '+(selected?'btn-blue':'btn-glass');
+    fe(id).setAttribute('aria-pressed',String(selected));
+  }
+}
+try{fe('ficKey').value=localStorage.getItem(ficStore)||'';}catch{}
+fe('ficRemember').checked=!!fe('ficKey').value;
+fe('config').open=!fe('ficRemember').checked;
+function ficSettings(){
+  const key=fe('ficKey').value.trim();
+  if(!key||/\s/.test(key)||key.length>256){
+    fe('config').open=true;fe('ficKey').focus();
+    throw Error('Введите API-ключ Scrape.do без пробелов.');
+  }
+  try{
+    if(fe('ficRemember').checked)localStorage.setItem(ficStore,key);
+    else localStorage.removeItem(ficStore);
+  }catch{
+    if(fe('ficRemember').checked)throw Error('Хранилище браузера недоступно. Снимите галочку и повторите.');
+  }
+  fe('config').open=false;
+  return key;
+}
+fe('ficSave').onclick=()=>{
+  try{ficSettings();ficInfo(fe('ficRemember').checked?'Ключ сохранён в браузере.':'Ключ действует до перезагрузки.');}
+  catch(e){ficInfo(e.message);}
+};
+fe('ficForget').onclick=()=>{
+  fe('ficKey').value='';fe('ficRemember').checked=false;ficCache=null;
+  try{localStorage.removeItem(ficStore);ficInfo('Ключ удалён.');}
+  catch{ficInfo('Очистите данные сайта в браузере, чтобы удалить сохранённый ключ.');}
+};
+fe('ficRemember').onchange=()=>{
+  if(!fe('ficRemember').checked)try{localStorage.removeItem(ficStore);}catch{}
+};
+fe('ficKey').oninput=()=>{ficCache=null;};
+function ficID(value){
+  let u;try{u=new URL(value.trim());}catch{return null;}
+  if(u.protocol!=='https:'||!['ficbook.net','www.ficbook.net'].includes(u.host)||u.username||u.password)return null;
+  return u.pathname.match(/^\/readfic\/(\d{1,18}|[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12})(?:\/|$)/i)?.[1].toLowerCase();
+}
+fe('ficLink').oninput=()=>{
+  ficCache=null;ficInfo('');
+  const id=ficID(fe('ficLink').value);
+  fe('manual').hidden=!id;
+  if(id)fe('manual').href='https://ficbook.net/readfic/'+id+'/download';
+};
+function ficURL(ref,base,image=false){
+  if(!ref||/^(#|javascript:|data:)/i.test(ref.trim()))return null;
+  try{
+    const u=new URL(ref,base);
+    if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
+    if(!/(^|\.)ficbook\.net$/i.test(u.hostname)){
+      if(!image||!u.hostname.includes('.')||/^[\d.]+$/.test(u.hostname)||/\.(localhost|local|internal)$/i.test(u.hostname))return null;
+    }
+    u.hash='';return u;
+  }catch{return null;}
+}
+// Разметка остаётся в неактивном шаблоне, без загрузки картинок и выполнения скриптов.
+function ficHTML(bytes){
+  const t=document.createElement('template');
+  t.innerHTML=new TextDecoder().decode(bytes);
+  return t.content;
+}
+function ficDownload(doc,base){
+  const options=[];
+  for(const a of doc.querySelectorAll('a[href],button,input[type="submit"],[data-url],[data-href]')){
+    const ref=a.getAttribute('href')||a.getAttribute('data-url')||a.getAttribute('data-href')||'';
+    const label=[a.textContent,a.value,a.title,a.getAttribute('aria-label'),a.getAttribute('download')].join(' ');
+    const score=/epub/i.test(label)?2:/epub/i.test(ref)?1:0;
+    if(!score||a.disabled)continue;
+    let u=ficURL(ref,base);
+    const form=a.closest('form');
+    if(!u&&form&&(form.getAttribute('method')||'get').toLowerCase()==='get'){
+      u=ficURL(a.getAttribute('formaction')||form.getAttribute('action')||base,base);
+      if(u){
+        for(const el of form.querySelectorAll('input[type="hidden"][name]'))u.searchParams.append(el.name,el.value);
+        if(a.name)u.searchParams.append(a.name,a.value);
+      }
+    }
+    if(u&&u.href!==base)options.push({score,url:u.href});
+  }
+  if(!options.length)throw Error('Ссылка EPUB не найдена. Возможна проверка возраста, вход или кнопка с JavaScript. Откройте Фикбук по ссылке ниже и загрузите файл с устройства.');
+  return options.sort((a,b)=>b.score-a.score)[0].url;
+}
+function ficCover(doc,base){
+  for(const img of doc.querySelectorAll('img,picture source')){
+    let names=img.getAttribute('alt')||'',x=img;
+    for(let i=0;i<4&&x;i++,x=x.parentElement)names+=' '+x.className+' '+x.id;
+    if(!/cover|обложк/i.test(names))continue;
+    const variants=(img.getAttribute('srcset')||'').split(',').map(v=>v.trim().split(/\s+/)).sort((a,b)=>parseFloat(b[1])-parseFloat(a[1]));
+    for(const ref of [img.getAttribute('data-original'),...variants.map(v=>v[0]),img.getAttribute('data-src'),img.getAttribute('src')]){
+      const u=ficURL(ref,base,true);if(u)return u;
+    }
+  }
+  const og=doc.querySelector('meta[property="og:image"]')?.getAttribute('content');
+  return og&&!/logo|avatar|placeholder|default/i.test(og)?ficURL(og,base,true):null;
+}
+async function ficRead(target,key,ctrl,mb){
+  const api=new URL('https://api.scrape.do/');
+  api.search=new URLSearchParams({token:key,url:target,render:'false',super:'false',disableRetry:'true',transparentResponse:'true',timeout:'45000'}).toString();
+  let timedOut=false;
+  const timer=setTimeout(()=>{timedOut=true;ctrl.abort();},55000);
+  try{
+    const r=await fetch(api.href,{mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal});
+    if(!r.ok){
+      const reason={401:'Проверьте ключ и доступ к работе.',403:'Доступ закрыт или нужна проверка на сайте.',404:'Страница не найдена.',429:'Лимит запросов. Повторите позднее.'};
+      throw Error('HTTP '+r.status+'. '+(reason[r.status]||'Проверьте доступ к работе и баланс Scrape.do.'));
+    }
+    const max=mb*1048576;
+    if(Number(r.headers.get('content-length'))>max)throw Error('Ответ больше '+mb+' МБ.');
+    const data=await r.arrayBuffer();
+    if(data.byteLength>max)throw Error('Ответ больше '+mb+' МБ.');
+    return data;
+  }catch(e){
+    if(timedOut)throw Error('Время ожидания Scrape.do истекло.');
+    if(ctrl.signal.aborted)throw Error('Загрузка отменена.');
+    if(e instanceof TypeError||e.name==='TypeError')throw Error('Браузер не получил ответ Scrape.do. Возможны ограничения CORS, перенаправление или ошибка сети. Можно скачать файл вручную.');
+    throw e;
+  }finally{clearTimeout(timer);}
+}
+async function ficImport(test){
+  if(ficRequest)return;
+  const id=ficID(fe('ficLink').value);
+  if(!id)return ficInfo('Нужна ссылка вида https://ficbook.net/readfic/…');
+  const base='https://ficbook.net/readfic/'+id,down=base+'/download';
+  fe('manual').href=down;fe('manual').hidden=false;
+  let key;try{key=ficSettings();}catch(e){return ficInfo(e.message);}
+  if(!test&&S.zip&&!confirm('Заменить открытую книгу? Несохранённые изменения будут потеряны.'))return;
+  const ctrl=ficRequest=new AbortController();
+  const busy=b=>{
+    for(const name of ['ficGo','ficTest','disk','ficLink','ficKey','ficRemember','ficSave','ficForget'])fe(name).disabled=b;
+    fe('ficStop').style.display=b?'inline-flex':'none';
+  };
+  busy(true);
+  let step='Страница скачивания';
+  try{
+    ficInfo('Проверяю страницу скачивания…');
+    if(test||ficCache?.id!==id||Date.now()-ficCache.time>60000){
+      ficCache=null;
+      const doc=ficHTML(await ficRead(down,key,ctrl,5));
+      ficCache={id,url:ficDownload(doc,down),time:Date.now()};
+    }
+    if(test)return ficInfo('Браузер прочитал страницу. Ссылка EPUB найдена. Для проверки файла и обложки нажмите «Загрузить EPUB».');
+    step='EPUB';ficInfo('Загружаю и проверяю EPUB…');
+    const target=ficCache.url;ficCache=null;
+    const bytes=await ficRead(target,key,ctrl,24);
+    let book;
+    try{
+      const z=await JSZip.loadAsync(bytes);
+      if(!z.file('META-INF/container.xml')||!z.file('mimetype')||(await z.file('mimetype').async('string')).trim()!=='application/epub+zip')throw Error();
+      if(!z.file(await findOpf(z)))throw Error();
+      book=new File([bytes],id+'.epub',{type:'application/epub+zip'});
+    }catch{throw Error('Ответ не является EPUB. Проверьте доступ к скачиванию на Фикбуке.');}
+    step='Обложка';ficInfo('Ищу обложку работы…');
+    let image=null,warning='';
+    try{
+      const pic=ficCover(ficHTML(await ficRead(base,key,ctrl,5)),base);
+      if(!pic)throw Error('Обложка на странице не найдена.');
+      if(!ficURL(pic.href,base)&&!confirm('Загрузить обложку с внешнего домена '+pic.hostname+' через Scrape.do?'))throw Error('Внешняя обложка пропущена.');
+      ficInfo('Получаю изображение…');
+      const data=await ficRead(pic.href,key,ctrl,8);
+      try{image=await createImageBitmap(new Blob([data]));}catch{throw Error('Не удалось открыть изображение сайта.');}
+    }catch(e){
+      if(ctrl.signal.aborted&&fe('ficStop').dataset.cancel==='1')throw e;
+      warning=e.message;
+    }
+    if(fe('ficStop').dataset.cancel==='1')throw Error('Загрузка отменена.');
+    fe('ficStop').style.display='none';step='Редактор';
+    if(!await loadEpub([book],image))throw Error('Не удалось открыть книгу.');
+    ficInfo('Книга загружена. '+(image?'Проверьте обложку с сайта.':warning+(S.rawImg?' Использована обложка EPUB.':' Можно добавить изображение вручную.')));
+  }catch(e){ficInfo(step+' — '+e.message);}
+  finally{busy(false);ficRequest=null;delete fe('ficStop').dataset.cancel;}
+}
+fe('ficStop').onclick=()=>{fe('ficStop').dataset.cancel='1';ficRequest?.abort();};
+fe('ficTest').onclick=()=>ficImport(true);
+fe('ficForm').onsubmit=e=>{e.preventDefault();return ficImport(false);};
+
+async function loadEpub(files,image=null){
   const f=files[0];
   if(!f||!f.name.endsWith('.epub')){toast('Выберите .epub файл','err');return;}
   try{
@@ -1806,26 +2019,29 @@ async function loadEpub(files){
     const meta=parseMeta(od);
     const dir=opfDirOf(op);
     const covInfo=findCoverInfo(od,dir);
+    if(od.querySelector('parsererror')||!od.querySelector('manifest')||!od.querySelector('spine itemref'))throw Error('Некорректная структура EPUB.');
+    if(!image&&covInfo){
+      const cf=zip.file(pgJoin(dir,covInfo.href).path)||zip.file(covInfo.href);
+      if(cf)try{image=await createImageBitmap(await cf.async('blob'));}catch{}
+    }
+    if(S.zip){resetEd();HIST.length=0;HIST_IDX=-1;histSnapshot();histBtns();}
     S.zip=zip;S.opfPath=op;S.fname=f.name;
     S.coverPathInZip=covInfo?covInfo.pathInZip:null;
     S.coverItemId=covInfo?covInfo.itemId:null;
     S.rawImg=null;S.croppedImg=null;
     document.getElementById('ebadges').innerHTML=`
-      <div class="badge">Файл: <span>${f.name}</span></div>
-      <div class="badge">Название: <span>${meta.title||'—'}</span></div>
-      <div class="badge">Автор: <span>${meta.author||'—'}</span></div>`;
+      <div class="badge">Файл: <span>${eh(f.name)}</span></div>
+      <div class="badge">Название: <span>${eh(meta.title||'—')}</span></div>
+      <div class="badge">Автор: <span>${eh(meta.author||'—')}</span></div>`;
     show('emeta');
     document.getElementById('mtitle').value=meta.title;
     document.getElementById('mauthor').value=meta.author;
-    if(covInfo){
-      let cf=zip.file(covInfo.pathInZip)||zip.file(covInfo.href);
-      if(cf){const b=await cf.async('blob');S.rawImg=await createImageBitmap(b);}
-    }
+    S.rawImg=image;
     show('smeta');show('scover');show('ssave');
-    pgOnLoad(zip,op,od);
+    await pgOnLoad(zip,op,od);
     document.getElementById('bcrop').style.display='inline-flex';
     initCanvas();
-    toast('Файл загружен','ok');
+    toast('Файл загружен','ok');return true;
   }catch(e){toast('Ошибка: '+e.message,'err');console.error(e);}
 }
 
@@ -2332,7 +2548,9 @@ async function saveEpub(){
   if(!S.zip){toast('Сначала загрузите файл','err');return;}
   setLd('sload','bsave',true);startPb('spbar','spfill');
   try{
-    const zip=S.zip;
+    const zip=new JSZip();
+    zip.file('mimetype','application/epub+zip',{compression:'STORE'});
+    for(const [path,item] of Object.entries(S.zip.files))if(path!=='mimetype'&&!item.dir)zip.file(path,item.async('uint8array'),{createFolders:false});
     const opfXml=await zip.file(S.opfPath).async('string');
     const od=new DOMParser().parseFromString(opfXml,'application/xml');
     const title=document.getElementById('mtitle').value.trim();
@@ -2343,23 +2561,26 @@ async function saveEpub(){
     // Рендерим финальную обложку в полном разрешении исходника
     const src=S.croppedImg||S.rawImg;
     if(src){
-      const blob=await renderFinalWithMasks(src);
+      const mime=/\.png$/i.test(S.coverPathInZip||'')?'image/png':'image/jpeg';
+      const blob=await renderFinalWithMasks(src,mime);
       if(blob){
         const dir=opfDirOf(S.opfPath);
         let ch=null;
         if(S.coverItemId){
           const it=od.querySelector(`item[id="${S.coverItemId}"]`);
-          if(it){ch=it.getAttribute('href').replace(/\.(png|webp|gif|bmp|jpeg)$/i,'.jpg');if(!ch.endsWith('.jpg'))ch+='.jpg';it.setAttribute('href',ch);it.setAttribute('media-type','image/jpeg');}
+          if(it){ch=it.getAttribute('href');it.setAttribute('media-type',mime);}
         }
         if(!ch){
           ch='cover.jpg';
+          for(let n=1;zip.file(pgJoin(dir,ch).path);n++)ch='editor-cover-'+n+'.jpg';
+          let cid='cover-image';
+          for(let n=1;od.getElementById(cid);n++)cid='editor-cover-'+n;
           const manifest=od.querySelector('manifest');
-          if(manifest){const ni=od.createElementNS('http://www.idpf.org/2007/opf','item');ni.setAttribute('id','cover-image');ni.setAttribute('href',ch);ni.setAttribute('media-type','image/jpeg');ni.setAttribute('properties','cover-image');manifest.appendChild(ni);S.coverItemId='cover-image';}
+          if(manifest){const ni=od.createElementNS('http://www.idpf.org/2007/opf','item');ni.setAttribute('id',cid);ni.setAttribute('href',ch);ni.setAttribute('media-type','image/jpeg');if(/^3/.test(od.documentElement.getAttribute('version')))ni.setAttribute('properties','cover-image');manifest.appendChild(ni);}
           const metadata=od.querySelector('metadata');
-          if(metadata){let mc=od.querySelector('meta[name="cover"]');if(!mc){mc=od.createElementNS('http://www.idpf.org/2007/opf','meta');mc.setAttribute('name','cover');metadata.appendChild(mc);}mc.setAttribute('content','cover-image');}
+          if(metadata){let mc=od.querySelector('meta[name="cover"]');if(!mc){mc=od.createElementNS('http://www.idpf.org/2007/opf','meta');mc.setAttribute('name','cover');metadata.appendChild(mc);}mc.setAttribute('content',cid);}
         }
-        zip.file(dir?`${dir}/${ch}`:ch, await blob.arrayBuffer());
-        S.coverPathInZip=dir?`${dir}/${ch}`:ch;
+        zip.file(pgJoin(dir,ch).path,await blob.arrayBuffer());
       }
     }
 
@@ -2433,6 +2654,7 @@ async function renderFinal(srcBitmap){
 }
 
 function resetEd(){
+  document.getElementById('aratio').value='0.636';
   S.zip=null;S.opfPath=null;S.fname=null;S.coverPathInZip=null;S.coverItemId=null;
   S.rawImg=null;S.croppedImg=null;S.layers=[];S.selId=null;
   hide('emeta');hide('smeta');hide('scover');hide('ssave');hide('ppanel');hide('spg');
@@ -3014,6 +3236,7 @@ function bldNav(T,tc){
   return `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="ru"><head><meta charset="utf-8"/><title>Оглавление</title><style>nav ol{list-style:none;padding-left:1em}nav li{margin:.3em 0}nav a{color:inherit;text-decoration:none}</style></head><body><nav epub:type="toc" id="toc"><h1>${esc(T)}</h1><ol>${items}</ol></nav></body></html>`;
 }
 function resetMg(){
+  document.getElementById('mg-aratio').value='0.636';
   S.mg.files=[];
   S.mg.rawImg=null; S.mg.croppedImg=null; S.mg.layers=[]; S.mg.selId=null;
   if(S.mg.cropInst){S.mg.cropInst.destroy();S.mg.cropInst=null;}
@@ -4022,7 +4245,7 @@ async function showMaskPreview(){
 // ═══════════════════════════════════════════════
 // ОБНОВЛЯЕМ renderFinal — применяем маски при сохранении
 // ═══════════════════════════════════════════════
-async function renderFinalWithMasks(srcBitmap){
+async function renderFinalWithMasks(srcBitmap,mime='image/jpeg'){
   if(!srcBitmap&&S.layers.length===0) return null;
   const ow=srcBitmap?srcBitmap.width:cvs.width;
   const oh=srcBitmap?srcBitmap.height:cvs.height;
@@ -4066,7 +4289,7 @@ async function renderFinalWithMasks(srcBitmap){
     }
     fc2.drawImage(off,0,0);
   }
-  return new Promise(res=>fc.toBlob(res,'image/jpeg',.95));
+  return new Promise(res=>fc.toBlob(res,mime,.95));
 }
 
 // ═══════════════════════════════════════════════
@@ -4236,10 +4459,10 @@ async function pgGenerate(zip,docPaths,thr,{write=false,startNum=1,epub3=true}={
       if(old.length){body.normalize();dirty=true;}
     }
     const marks=[];
-    if(!st.started||st.pending){
+    if((!st.started||st.pending)&&body.textContent.trim()){
       marks.push({node:null,num:st.num});
       pages.push({label:String(st.num),path,frag:'kpage-'+st.num});
-      st.num++;st.started=true;st.pending=false;st.acc=0;st.lastSpace=true;
+      st.num++;st.started=true;st.pending=false;st.boundary=false;st.acc=0;st.lastSpace=true;
     }
     const nodes=[];
     const w=doc.createTreeWalker(body,NodeFilter.SHOW_TEXT);
@@ -4249,11 +4472,12 @@ async function pgGenerate(zip,docPaths,thr,{write=false,startNum=1,epub3=true}={
       const par=node.parentNode;
       const canHold=par&&par.namespaceURI===hns&&!PG_NOHOLD.has(par.localName);
       for(let i=0;i<t.length;i++){
-        if(pgStep(st,t[i],thr)&&canHold){
-          marks.push({node,offset:i+1,num:st.num});
+        if(st.boundary&&canHold&&!/\s/.test(t[i])){
+          marks.push({node,offset:i,num:st.num});
           pages.push({label:String(st.num),path,frag:'kpage-'+st.num});
-          st.num++;st.pending=false;st.acc=0;
+          st.num++;st.pending=false;st.acc=0;st.boundary=false;
         }
+        if(pgStep(st,t[i],thr))st.boundary=true;
       }
     }
     if(write&&(marks.length||dirty)){
@@ -4309,7 +4533,7 @@ async function pgApplyBook(zip,opfPath,od,thr,force){
   if(!det.navPath&&!det.ncxPath) return {ok:false,reason:'nolist'};
   const epub3=/^3/.test(od.documentElement.getAttribute('version')||'');
   let entries,reused=false,skipped=0;
-  if(det.entries.length&&!force){entries=det.entries;reused=true;}
+  if(det.entries.length&&!force)return {ok:true,count:det.entries.length,reused:true,source:det.source,skipped:0};
   else{const r=await pgGenerate(zip,pgSpineDocs(od,opfPath),thr,{write:true,startNum:1,epub3});entries=r.pages;skipped=r.skipped;}
   if(!entries.length) return {ok:false,reason:'empty'};
   await pgWriteLists(zip,entries,det.navPath,det.ncxPath);
