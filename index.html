@@ -640,7 +640,15 @@ input[type=range]::-moz-range-thumb{
 <button type="button" class="btn btn-blue" id="disk" aria-pressed="true" onclick="ficTab(false)">С устройства</button>
 <button type="button" class="btn btn-glass" id="online" aria-pressed="false" onclick="ficTab(true)">С Фикбука</button>
 </div>
-<form id="ficForm" hidden autocomplete="off">
+<form id="ficForm" hidden autocomplete="off"><details style="margin:0 0 16px;border:1px solid var(--border-light);border-radius:12px;padding:12px">
+<summary style="cursor:pointer">Из Safari · без Scrape.do</summary>
+<p style="margin:10px 0">На Mac перетащите ссылку <a id="ficBookmark" style="color:#92bfff">В EPUB Editor</a> на панель избранного. На iPhone и iPad добавьте любую страницу в закладки, затем замените адрес закладки скопированным кодом.</p>
+<button type="button" class="btn btn-glass btn-sm" id="ficCopyCode">Копировать адрес закладки</button> <span id="ficHint" role="status"></span>
+<details><summary style="cursor:pointer;margin:8px 0">Посмотреть адрес</summary><textarea readonly id="ficCode" style="font-size:12px"></textarea></details>
+<p>Откройте работу в Safari под своим аккаунтом и выберите закладку. Оставьте обе вкладки открытыми. Закладка передаёт EPUB, идентификатор работы и доступную обложку в новую вкладку ebook-crafter.github.io. Пароль и cookies в редактор не передаются.</p>
+</details>
+<div class="flabel" style="margin-bottom:8px">Через Scrape.do</div>
+
 <label class="fg">Ссылка на работу
 <input type="text" inputmode="url" id="ficLink" required autocapitalize="none" spellcheck="false" placeholder="https://ficbook.net/readfic/…" style="font-size:16px"></label>
 <details id="config" style="margin:14px 0">
@@ -1877,6 +1885,93 @@ fe('ficRemember').onchange=()=>{
   if(!fe('ficRemember').checked)try{localStorage.removeItem(ficStore);}catch{}
 };
 fe('ficKey').oninput=()=>{ficCache=null;};
+// Пользователь запускает закладку на странице доступной ему работы.
+function safariBook(){
+  const match=location.pathname.match(/^\/readfic\/(\d{1,18}|[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})(?:\/|$)/i);
+  if(location.origin!=='https://ficbook.net'||!match)return alert('Откройте страницу работы на ficbook.net.');
+  const root='https://ebook-crafter.github.io',id=match[1],base=location.origin+'/readfic/'+id;
+  const nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  const tab=window.open(root+'/epub-editor/#safari-'+nonce,'_blank');
+  if(!tab)return alert('Safari не открыл редактор. Проверьте разрешение на открытие вкладок.');
+  const read=async url=>{
+    const r=await fetch(url,{credentials:'same-origin',mode:'same-origin',redirect:'error'});
+    if(!r.ok)throw Error();
+    return r;
+  };
+  const send=data=>tab.postMessage({kind:'epub-file',nonce,id,...data},root);
+  const handle=async e=>{
+    if(e.source!==tab||e.origin!==root||e.data?.kind!=='epub-ready'||e.data.nonce!==nonce)return;
+    window.removeEventListener('message',handle);
+    try{
+      const t=document.createElement('template');
+      t.innerHTML=await (await read(base+'/download')).text();
+      const el=t.content.querySelector('fanfic-download-button');
+      if(!el||!['true','1'].includes(el.getAttribute(':can-download')||el.getAttribute('v-bind:can-download')))return send({error:'access'});
+      const links=JSON.parse(el.getAttribute(':download-links')||el.getAttribute('v-bind:download-links'));
+      const urls=links.filter(x=>x&&!x.disabled&&typeof x.link==='string').map(x=>new URL(x.link,base)).filter(u=>u.origin===location.origin&&u.pathname.startsWith('/fanfic_download/'+id+'/')&&/\.epub$/i.test(u.pathname));
+      if(urls.length!==1)return send({error:'link'});
+      const bytes=await (await read(urls[0].href)).arrayBuffer();
+      if(bytes.byteLength>25165824||new Uint8Array(bytes)[0]!==80)return send({error:'file'});
+      let cover;
+      try{
+        const img=document.querySelector('img[class*="cover"],[class*="cover"] img,img[alt*="Обложк"]');
+        const src=img?.currentSrc||img?.src||document.querySelector('meta[property="og:image"]')?.content;
+        if(src){
+          const u=new URL(src,base);
+          if(u.protocol==='https:'&&!/logo|default|placeholder|avatar/i.test(u.pathname)){
+            const r=await fetch(u.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
+            if(r.ok&&/^image\/(jpeg|webp|png)/i.test(r.headers.get('Content-Type')||'')){
+              const b=await r.arrayBuffer();if(b.byteLength<=8388608)cover=b;
+            }
+          }
+        }
+      }catch{}
+      send({bytes,cover});
+    }catch{send({error:'network'});}
+  };
+  window.addEventListener('message',handle);
+  setTimeout(()=>window.removeEventListener('message',handle),120000);
+}
+const ficBookmark='javascript:'+encodeURIComponent('void ('+safariBook.toString()+')()');
+fe('ficBookmark').href=ficBookmark;
+fe('ficCode').value=ficBookmark;
+fe('ficCopyCode').onclick=async()=>{
+  try{await navigator.clipboard.writeText(ficBookmark);fe('ficHint').textContent='Адрес скопирован.';}
+  catch{fe('ficCode').focus();fe('ficCode').select();fe('ficHint').textContent='Скопируйте выделенный адрес.';}
+};
+function safariReceive(){
+  const match=location.hash.match(/^#safari-([a-f0-9]{32})$/);
+  if(!match||location.origin!=='https://ebook-crafter.github.io')return;
+  ficTab(true);fe('config').open=false;
+  const sender=window.opener,nonce=match[1],source='https://ficbook.net';
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!sender)return ficInfo('Safari разделил вкладки. Скачайте EPUB на Фикбуке и выберите «С устройства».');
+  ficInfo('Жду EPUB из вкладки Фикбука. Оставьте обе вкладки открытыми.');
+  const receive=async e=>{
+    const d=e.data;
+    if(e.origin!==source||e.source!==sender||d?.kind!=='epub-file'||d.nonce!==nonce)return;
+    window.removeEventListener('message',receive);clearTimeout(timer);
+    if(typeof d.id!=='string'||ficID(source+'/readfic/'+d.id)!==d.id)return ficInfo('Неверный идентификатор работы.');
+    fe('ficLink').value=source+'/readfic/'+d.id;fe('ficLink').oninput();
+    if(d.error)return ficInfo(d.error==='access'?'В этой вкладке не удалось подтвердить доступ к скачиванию. Откройте Фикбук и проверьте кнопку EPUB.':'Не удалось передать файл. Попробуйте скачать EPUB вручную.');
+    if(!(d.bytes instanceof ArrayBuffer)||d.bytes.byteLength>25165824||ficRequest)return ficInfo('Импорт недоступен. Проверьте размер EPUB и другие загрузки.');
+    if(S.zip&&!confirm('Заменить открытую книгу?'))return;
+    ficInfo('Проверяю EPUB из Safari…');
+    try{
+      const z=await JSZip.loadAsync(d.bytes);
+      if(!z.file('mimetype')||(await z.file('mimetype').async('string')).trim()!=='application/epub+zip'||!z.file(await findOpf(z)))throw Error();
+      let img=null;
+      if(d.cover instanceof ArrayBuffer&&d.cover.byteLength<=8388608)try{img=await createImageBitmap(new Blob([d.cover]));}catch{}
+      if(!await loadEpub([new File([d.bytes],d.id+'.epub',{type:'application/epub+zip'})],img))throw Error();
+      ficInfo('EPUB получен из Safari. '+(img?'Проверьте обложку сайта.':S.rawImg?'Использована обложка книги.':'Обложку можно добавить вручную.'));
+    }catch{ficInfo('Не удалось прочитать EPUB из Safari.');}
+  };
+  const timer=setTimeout(()=>{window.removeEventListener('message',receive);ficInfo('Передача не завершилась. Вернитесь на Фикбук и скачайте EPUB вручную.');},120000);
+  window.addEventListener('message',receive);
+  sender.postMessage({kind:'epub-ready',nonce},source);
+}
+window.addEventListener('DOMContentLoaded',safariReceive,{once:true});
+
 function ficID(value){
   let u;try{u=new URL(value.trim());}catch{return null;}
   if(u.protocol!=='https:'||!['ficbook.net','www.ficbook.net'].includes(u.host)||u.username||u.password)return null;
@@ -1907,14 +2002,13 @@ function ficHTML(bytes){
 }
 // Фикбук передаёт список форматов компоненту Vue до отрисовки кнопок.
 function ficFormats(doc,base){
-  const result={count:0,blocked:false,urls:[]};
+  const result={count:0,blocked:false,urls:[],flags:[],listed:0};
   for(const el of doc.querySelectorAll('fanfic-download-button')){
     const attr=name=>el.getAttribute(':'+name)??el.getAttribute('v-bind:'+name)??el.getAttribute(name);
     const allowed=attr('can-download');
-    if(allowed!==null&&!/^(true|1)$/i.test(allowed.trim())){
-      result.blocked=true;
-      continue;
-    }
+    const flag=allowed===null?'нет атрибута':/^(true|1)$/i.test(allowed.trim())?'да':/^(false|0)$/i.test(allowed.trim())?'нет':'неизвестно';
+    result.flags.push(flag);
+    if(flag!=='да')result.blocked=true;
     let links;
     try{links=JSON.parse(attr('download-links'));}catch{continue;}
     if(!Array.isArray(links))continue;
@@ -1923,7 +2017,7 @@ function ficFormats(doc,base){
       if(typeof item?.link!=='string'||item.disabled)continue;
       const u=ficURL(item.link,base);
       if(!u||!['www.ficbook.net','ficbook.net'].includes(u.hostname))continue;
-      if(/^\/fanfic_download\/[^/]+\/[^/]+\.epub$/i.test(u.pathname))result.urls.push(u.href);
+      if(/^\/fanfic_download\/[^/]+\/[^/]+\.epub$/i.test(u.pathname)){result.listed++;if(flag==='да')result.urls.push(u.href);}
     }
   }
   return result;
@@ -1952,7 +2046,8 @@ function ficReport(doc,base){
   let found=false;
   try{found=!!ficDownload(doc,base||'https://ficbook.net/readfic/0/download');}catch{}
   return ['Признаки в HTML — '+(clues.join(', ')||'явных ограничений не найдено'),
-    'Форматов в данных Фикбука — '+formats.count+' • ссылок EPUB — '+formats.urls.length+(formats.blocked?' • скачивание недоступно':''),
+    'Разрешение в ответе Фикбука — '+(formats.flags.join(', ')||'компонент не найден'),
+    'Форматов в данных Фикбука — '+formats.count+' • ссылок EPUB — '+formats.listed,
     'Упоминание EPUB в видимом тексте — '+(/epub/i.test(text)?'да':'нет'),
     'Обычные элементы EPUB — '+items.length+' • ссылок с href — '+count('a[href]')+' • кнопок — '+count('button,input,[role=button]'),
     'В POST-формах — '+post+' • отключено — '+count(':disabled,[aria-disabled=true]'),
@@ -1983,7 +2078,7 @@ fe('ficCopy').onclick=async()=>{
 };
 function ficDownload(doc,base){
   const formats=ficFormats(doc,base);
-  if(formats.blocked)throw Error('На странице скачивание недоступно. Проверьте условия на Фикбуке.');
+  if(formats.blocked)throw Error('Ответ не подтверждает разрешение на скачивание. Проверьте доступ в Safari через свой аккаунт.');
   if(formats.urls.length===1)return formats.urls[0];
   if(formats.urls.length>1)throw Error('Найдено несколько EPUB. Выберите нужный файл на Фикбуке.');
   const options=[];
