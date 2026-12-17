@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>EPUB Editor</title>
 <!-- ── Иконки и веб-приложение ── -->
-<link rel="icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=6">
-<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png?v=6">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=6">
-<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png?v=6">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=6">
-<link rel="manifest" href="manifest.webmanifest?v=7">
+<link rel="icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=8">
+<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png?v=8">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=8">
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png?v=8">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=8">
+<link rel="manifest" href="manifest.webmanifest?v=8">
 <meta name="description" content="Редактируйте обложки и метаданные EPUB, объединяйте книги и добавляйте разметку страниц для Kindle.">
 <meta property="og:title" content="EPUB Editor">
-<meta property="og:image" content="https://ebook-crafter.github.io/epub-editor/icon-512.png?v=6">
-<meta name="theme-color" content="#0b0c14"/>
+<meta property="og:image" content="https://ebook-crafter.github.io/epub-editor/icon-512.png?v=8">
+<meta name="theme-color" content="#050d27"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <meta name="apple-mobile-web-app-title" content="EPUB Editor"/>
@@ -28,7 +28,7 @@
  function apply(){
    const night=mode==='night'||(mode==='auto'&&(system?.matches??true));
    document.documentElement.dataset.scheme=night?'night':'day';
-   document.querySelector('meta[name="theme-color"]').content=night?'#0b0c14':'#f3f6fc';
+   document.querySelector('meta[name="theme-color"]').content=night?'#050d27':'#f2f5ff';
    document.querySelectorAll('[data-mode]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode)));
  }
  apply();
@@ -55,7 +55,7 @@
 ══════════════════════════════════════════════ */
 :root{
   --ink:255,255,255; color-scheme:dark;
-  --bg:           #0b0c14;
+  --bg:           #050d27;
   --bg2:          #0f1020;
   --card:         rgba(22,24,38,0.82);
   --card2:        rgba(30,33,52,0.70);
@@ -65,7 +65,7 @@
   --shine:        rgba(var(--ink),0.05);
   --blur:         22px;
   --blue:         #3b82f6;
-  --blue-glow:    rgba(59,130,246,0.35);
+  --blue-glow:    rgba(115,146,216,0.35);
   --green:        #22c55e;
   --purple:       #a855f7;
   --red:          #ef4444;
@@ -95,11 +95,11 @@ body{
   -webkit-text-size-adjust:100%;
   touch-action:manipulation;
   background-image:
-    radial-gradient(ellipse 70% 55% at 15% 5%,  rgba(59,130,246,.10) 0%, transparent 65%),
-    radial-gradient(ellipse 55% 45% at 85% 90%,  rgba(168,85,247,.08) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 30% at 50% 50%,  rgba(59,130,246,.03) 0%, transparent 70%);
+    radial-gradient(ellipse 70% 55% at 15% 5%,  rgba(115,146,216,.10) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 90%,  rgba(143,132,200,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,  rgba(115,146,216,.03) 0%, transparent 70%);
   color:var(--text);
-  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  font-family:'Inter',-apple-system,Arial,sans-serif;
   line-height:1.5;
   min-height:100vh;
 }
@@ -181,13 +181,13 @@ main{padding:16px 20px 48px;max-width:1160px;margin:0 auto;}
   background:rgba(var(--ink),.02);
 }
 .dz:hover,.dz.dg{
-  border-color:rgba(59,130,246,.5);
+  border-color:rgba(115,146,216,.5);
   color:var(--text2);
-  background:rgba(59,130,246,.05);
+  background:rgba(115,146,216,.05);
 }
 .dz-ico{
   width:40px;height:40px;margin:0 auto 10px;
-  background:rgba(59,130,246,.12);
+  background:rgba(115,146,216,.12);
   border-radius:10px;
   display:flex;align-items:center;justify-content:center;
 }
@@ -215,8 +215,8 @@ input[type=text],input[type=number],select,textarea{
   width:100%;
 }
 input:focus,select:focus,textarea:focus{
-  border-color:rgba(59,130,246,.55);
-  background:rgba(59,130,246,.05);
+  border-color:rgba(115,146,216,.55);
+  background:rgba(115,146,216,.05);
 }
 input[type=color]{
   background:rgba(var(--ink),.05);
@@ -334,7 +334,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:
   cursor:pointer;transition:all .15s;user-select:none;
 }
 .litem:hover{border-color:var(--sep);background:rgba(var(--ink),.06)}
-.litem.sel{border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.08);}
+.litem.sel{border-color:rgba(115,146,216,.4);background:rgba(115,146,216,.08);}
 .litem-label{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)}
 .litem-del{font-size:12px;cursor:pointer;color:var(--text3);padding:0 2px;transition:color .15s;flex-shrink:0}
 .litem-del:hover{color:var(--red)}
@@ -357,15 +357,15 @@ textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:
   transition:border-color .18s,background .18s;
 }
 .fdd-trigger:hover{background:rgba(var(--ink),.08);border-color:rgba(var(--ink),.15)}
-.fdd-trigger.open{border-color:rgba(59,130,246,.5);background:rgba(59,130,246,.05)}
+.fdd-trigger.open{border-color:rgba(115,146,216,.5);background:rgba(115,146,216,.05)}
 .fdd-trigger-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fdd-arrow{font-size:10px;color:var(--text3);transition:transform .18s;flex-shrink:0}
 .fdd-trigger.open .fdd-arrow{transform:rotate(180deg)}
 
 
 /* ── СВОИ ШРИФТЫ ── */
-.ufont-add{width:100%;padding:7px 12px;background:rgba(59,130,246,.08);border:1px dashed rgba(59,130,246,.45);border-radius:var(--r-sm);color:var(--text);font-family:inherit;font-size:12px;cursor:pointer;text-align:center;transition:background .18s,border-color .18s}
-.ufont-add:hover{background:rgba(59,130,246,.16);border-color:rgba(59,130,246,.7)}
+.ufont-add{width:100%;padding:7px 12px;background:rgba(115,146,216,.08);border:1px dashed rgba(115,146,216,.45);border-radius:var(--r-sm);color:var(--text);font-family:inherit;font-size:12px;cursor:pointer;text-align:center;transition:background .18s,border-color .18s}
+.ufont-add:hover{background:rgba(115,146,216,.16);border-color:rgba(115,146,216,.7)}
 .fdd-del{flex-shrink:0;width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:16px;line-height:1;cursor:pointer}
 .fdd-del:hover{background:rgba(239,68,68,.2);color:#fca5a5}
 .fdd-badge{color:#93c5fd}
@@ -408,7 +408,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:
 }
 .fdd-item:last-child{border-bottom:none}
 .fdd-item:hover{background:rgba(var(--ink),.06)}
-.fdd-item.sel{background:rgba(59,130,246,.14)}
+.fdd-item.sel{background:rgba(115,146,216,.14)}
 .fdd-preview{flex-shrink:0;width:110px;height:34px;display:block;border-radius:4px;background:rgba(var(--ink),.03)}
 .fdd-meta{flex:1;min-width:0}
 .fdd-name{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -423,7 +423,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:
   color:var(--text);font-family:inherit;font-size:12px;
   padding:6px 10px;outline:none;
 }
-.fdd-search input:focus{border-color:rgba(59,130,246,.4)}
+.fdd-search input:focus{border-color:rgba(115,146,216,.4)}
 
 /* Style pills */
 .font-style-scroll{
@@ -439,7 +439,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 .fstyle-btn:hover{border-color:rgba(var(--ink),.18);color:var(--text)}
-.fstyle-btn.active{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.4);color:#fff;}
+.fstyle-btn.active{background:rgba(115,146,216,.18);border-color:rgba(115,146,216,.4);color:#fff;}
 
 /* ── STYLE TOGGLES (referense B/I/S) ── */
 .style-toggles{display:flex;gap:4px}
@@ -451,7 +451,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:
   display:flex;align-items:center;justify-content:center;
 }
 .stog:hover{background:rgba(var(--ink),.1)}
-.stog.on{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.4);color:#fff}
+.stog.on{background:rgba(115,146,216,.2);border-color:rgba(115,146,216,.4);color:#fff}
 
 /* Props */
 .pg2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
@@ -530,12 +530,12 @@ input[type=range]::-moz-range-thumb{
 }
 #mlist li:hover{border-color:rgba(var(--ink),.14)}
 #mlist li.dg2{opacity:.4}
-#mlist li.dov{border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.06)}
+#mlist li.dov{border-color:rgba(115,146,216,.4);background:rgba(115,146,216,.06)}
 .dh{color:var(--text3);font-size:14px}
 .mfi{flex:1}.mfn{font-size:13px;color:var(--text)}.mfm{font-size:11px;color:var(--text3);margin-top:1px}
 .fnum{
   width:22px;height:22px;border-radius:50%;
-  background:rgba(59,130,246,.18);border:1px solid rgba(59,130,246,.28);
+  background:rgba(115,146,216,.18);border:1px solid rgba(115,146,216,.28);
   color:var(--blue);display:flex;align-items:center;justify-content:center;
   font-size:10px;font-weight:700;flex-shrink:0;
 }
@@ -614,16 +614,14 @@ input[type=range]::-moz-range-thumb{
 
 }
 
-@font-face{font-family:StarlightLocal;src:local("StarlightRune"),local("Starlight Rune"),local("Starlight Rune - Personal Use");font-display:swap}
-.site-name{background:none;border:0;color:var(--text);font:400 25px/1.15 StarlightPersonal,StarlightLocal,Georgia,serif;white-space:nowrap;cursor:pointer}
 .modes{display:flex;align-items:center;padding:3px;border:1px solid var(--border);background:rgba(var(--ink),.045);border-radius:30px}
-.modes button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;min-width:40px;background:none;border:0;color:var(--text2);padding:0 13px;font:500 12px system-ui;cursor:pointer;border-radius:22px}
+.modes button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;min-width:40px;background:none;border:0;color:var(--text2);padding:0 13px;font:500 12px -apple-system,Arial,sans-serif;cursor:pointer;border-radius:22px}
 .modes button:hover{color:var(--text)}
 .modes [aria-pressed=true]{background:rgba(var(--ink),.13);color:var(--text)}
 .modes svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 :root[data-scheme=day]{
- color-scheme:light;--ink:30,55,96;--bg:#f3f6fc;--bg2:#eaeff9;--card:rgba(255,255,255,.88);--card2:#f6f8fe;--panel:#fff;
+ color-scheme:light;--ink:30,55,96;--bg:#f2f5ff;--bg2:#eaeff9;--card:rgba(255,255,255,.88);--card2:#f6f8fe;--panel:#fff;
  --border:#dce3ef;--border-light:#cbd5e5;--sep:#e3e8f1;--text:#17223a;--text2:#475771;--text3:#596980;
  --blue:#205fd2;--blue-glow:rgba(33,94,213,.16);--purple:#793bc0;--green:#167244;--red:#b02b3a;--amber:#935608;
 }
@@ -644,25 +642,80 @@ input[type=range]::-moz-range-thumb{
 .ced>*,.stage-wrap,.rpanel-block,.fg,.mfi{min-width:0}
 .mfn,.badge{overflow-wrap:anywhere;max-width:100%}
 @media(max-width:600px){
- .site-name{font-size:21px}.modes button{padding:0 9px;min-height:34px}.modes span{display:none}
+ .modes button{padding:0 9px;min-height:34px}.modes span{display:none}
  .modes [data-mode=auto] span{display:inline}.modes button{gap:4px}
  header{padding:0 10px;gap:4px}
  .stage-toolbar .bgrp{flex-wrap:wrap}
  input[type=text],input[type=number],select,textarea,.fdd-search input{font-size:16px}
 }
-@media(max-width:350px){.modes [data-mode=auto] span{display:none}.site-name{font-size:19px}}
+@media(max-width:350px){.modes [data-mode=auto] span{display:none}}
+/* Шапка и цветовые темы */
+:root[data-scheme=night]{
+ --bg:#050d27;--bg2:#0a1434;--card:rgba(13,26,60,.88);--card2:#14234a;--panel:#101d40;
+ --text:#f6f8ff;--text2:#c3cfea;--text3:#a1b1d5;--blue:#accdfb;--purple:#c8bff9;--green:#84d9bd;
+ --red:#ff999e;--amber:#ffd691;--ink:169,194,255;--border:#94b9ff30;--border-light:#a4c5ff4a;--sep:#aac5ff24;
+ --accent:linear-gradient(110deg,#a5cbef,#b1b6e5);--on-accent:#081838;--blue-glow:#6d96e028;
+}
+:root[data-scheme=day]{
+ --bg:#f2f5ff;--bg2:#e4eafa;--card:#ffffffec;--card2:#edf3ff;--panel:#ffffff;
+ --text:#09193f;--text2:#42557b;--text3:#566889;--blue:#345a9d;--purple:#61569d;
+ --border:#d4dff3;--border-light:#c4d3ed;--sep:#e3eaf7;--ink:44,74,137;
+ --accent:linear-gradient(110deg,#355e9e,#515e9e);--on-accent:#fff;--blue-glow:#304e971b;
+}
+body{position:relative;isolation:isolate;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(145deg,#ecf4ff,#f8faff 48%,#ececfc)}
+[data-scheme=night] body::before{background:linear-gradient(#06133a47,#0c1b4c30),url('night.webp') center/cover no-repeat}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 max(24px,calc((100% - 1120px)/2));height:76px;background:#061132d9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+[data-scheme=day] header{background:#f9fbffdf}
+.brand{width:188px;max-width:100%;min-width:0}
+.brand img{display:block;width:100%;height:auto}
+[data-scheme=night] .brand-light,[data-scheme=day] .brand-dark{display:none}
+.nav-wrap{grid-area:1/2;padding:0}
+.nav-pills{padding:4px}
+.nav-pills button{padding:10px 22px}
+.modes{grid-area:1/3;justify-self:end}
+.modes button{padding:0 11px;color:var(--text2)}
+.modes [aria-pressed=true]{background:#293b67}
+main{padding-top:26px}
+.nav-pills button.active,.btn-blue,.btn-purple,.btn-green,[data-scheme=day] .btn-green{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 12px var(--blue-glow)}
+.btn-blue:hover,.btn-green:hover,.btn-purple:hover{filter:brightness(1.07)}
+.card{border-color:var(--border);box-shadow:0 12px 36px #00092218}
+.card-title-icon{color:var(--blue)!important;background:rgba(115,146,216,.16)!important}
+.dz{padding:38px 16px;border:1.5px dashed var(--border-light);background:rgba(var(--ink),.035)}
+.dz:hover,.dz.dg,[data-scheme=day] .dz:hover,[data-scheme=day] .dz.dg{border-color:var(--blue);background:rgba(var(--ink),.085)}
+.dz-ico{border-radius:14px;width:44px;height:44px}
+.dz p{font-size:14px}
+[data-scheme=night] :is(.fdd-list,.fdd-search,.mdl,select option,#toast){background:#101d40}
+[data-scheme=night] .pg-switch input:checked+span::after{background:#102047}
+[data-scheme=night] .litem.sel{border-color:#91b8f0aa}
+[data-scheme=day] .fdd-preview{background:#263b67}
+@media(max-width:850px){
+ header{height:auto;padding:12px 16px;grid-template-columns:1fr auto;gap:12px}
+ .brand{width:170px}.modes{grid-area:1/2}.nav-wrap{grid-area:2/1/3/3}
+ main{padding-top:16px}.nav-pills button{padding:9px 20px}
+}
+@media(max-width:600px){
+ header{padding:11px 12px;gap:12px 7px}.brand{width:min(43vw,165px)}.modes button{padding:0 8px}
+ .nav-pills{width:100%;max-width:365px}.nav-pills button{flex:1;padding:9px 4px}
+ .dz{padding:30px 16px}.dz p{font-size:13px}.dz strong{white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
 </style>
 </head>
 <body>
 
 <header>
-  <button type="button" class="site-name" onclick="pickUserFonts()" title="Добавить Starlight Rune с устройства" aria-label="EPUB Editor — добавить свой шрифт">EPUB Editor</button>
+  <div class="brand">
+    <img class="brand-dark" src="header.png?v=8" width="696" height="162" alt="EPUB Editor">
+    <img class="brand-light" src="header-day.png?v=8" width="696" height="162" alt="EPUB Editor">
+  </div>
   <div class="modes" role="group" aria-label="Тема оформления">
     <button type="button" data-mode="day" aria-label="Дневная тема" title="Дневная"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>День</span></button>
     <button type="button" data-mode="night" aria-label="Ночная тема" title="Ночная"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg><span>Ночь</span></button>
     <button type="button" data-mode="auto" aria-label="Авто — как в системе" title="Как в системе"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg><span>Авто</span></button>
   </div>
-</header>
+
 <div class="nav-wrap">
   <div class="nav-pills">
     <button class="active" data-tab="ed">Редактор</button>
@@ -670,6 +723,7 @@ input[type=range]::-moz-range-thumb{
   </div>
 </div>
 
+</header>
 <main>
 
 <!-- ════════════════ РЕДАКТОР ════════════════ -->
@@ -678,22 +732,22 @@ input[type=range]::-moz-range-thumb{
   <!-- Загрузка -->
   <div class="card">
     <div class="card-title">
-      <div class="card-title-icon" style="background:rgba(59,130,246,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="card-title-icon" style="background:rgba(115,146,216,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
       <span class="card-title-text">Файл</span>
     </div>
     <div class="card-body">
       <section id="bookmark" style="margin-bottom:16px" hidden>
         <strong>Закладка Safari</strong>
-<p style="margin:10px 0">На Mac перетащите ссылку <a id="ficBookmark" style="color:#92bfff">DOWNLOAD</a> на панель избранного. На iPhone и iPad добавьте любую страницу в закладки, затем замените адрес закладки скопированным кодом.</p>
+<p style="margin:10px 0">На Mac перетащите ссылку <a id="ficBookmark" style="color:var(--blue)">DOWNLOAD</a> на панель избранного. На iPhone и iPad добавьте любую страницу в закладки, затем замените адрес закладки скопированным кодом.</p>
 <button type="button" class="btn btn-glass btn-sm" id="ficCopyCode">Копировать адрес закладки</button> <span id="ficHint" role="status"></span>
 <details><summary style="cursor:pointer;margin:8px 0">Посмотреть адрес</summary><textarea readonly id="ficCode" style="font-size:12px"></textarea></details>
 <p>Откройте работу в Safari под своим аккаунтом и выберите закладку. Оставьте обе вкладки открытыми. Закладка передаёт EPUB, идентификатор работы и доступную обложку в новую вкладку ebook-crafter.github.io. Пароль и cookies в редактор не передаются.</p>
       </section>
       <div id="ficStatus" role="status" style="margin-bottom:10px;font-size:13px" hidden></div>
-      <div class="dz" id="ddrop">
+      <div class="dz" tabindex="0" role="button" id="ddrop">
         <input type="file" id="dinput" accept=".epub"/>
         <div class="dz-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor"/><polyline points="17 8 12 3 7 8" stroke="currentColor"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"/></svg></div>
-        <p>Перетащите <strong>.epub</strong> сюда или нажмите для выбора</p>
+        <p>Перетащите файл сюда или <strong>выберите EPUB</strong></p>
       </div>
       <div id="emeta" style="display:none;margin-top:10px"><div id="ebadges"></div></div>
     </div>
@@ -717,7 +771,7 @@ input[type=range]::-moz-range-thumb{
   <div class="card" id="scover" style="display:none">
     <div class="card-title" style="justify-content:space-between">
       <div style="display:flex;align-items:center;gap:10px">
-        <div class="card-title-icon" style="background:rgba(168,85,247,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+        <div class="card-title-icon" style="background:rgba(143,132,200,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
         <span class="card-title-text">Редактор обложки</span>
       </div>
       <div class="history-bar">
@@ -941,14 +995,14 @@ input[type=range]::-moz-range-thumb{
   <!-- Загрузка файлов -->
   <div class="card">
     <div class="card-title">
-      <div class="card-title-icon" style="background:rgba(168,85,247,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <div class="card-title-icon" style="background:rgba(143,132,200,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
       <span class="card-title-text">Файлы для объединения</span>
     </div>
     <div class="card-body">
-      <div class="dz" id="mdrop">
+      <div class="dz" tabindex="0" role="button" id="mdrop">
         <input type="file" id="minput" accept=".epub" multiple/>
         <div class="dz-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor"/><polyline points="17 8 12 3 7 8" stroke="currentColor"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"/></svg></div>
-        <p>Перетащите <strong>.epub</strong> сюда или нажмите для выбора</p>
+        <p>Перетащите книги сюда или <strong>выберите файлы EPUB</strong></p>
         <p style="margin-top:5px;font-size:11px;color:var(--text3)">Можно добавлять по одному или несколько сразу</p>
       </div>
     </div>
@@ -958,7 +1012,7 @@ input[type=range]::-moz-range-thumb{
   <div class="card" id="smord" style="display:none">
     <div class="card-title" style="justify-content:space-between">
       <div style="display:flex;align-items:center;gap:10px">
-        <div class="card-title-icon" style="background:rgba(59,130,246,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+        <div class="card-title-icon" style="background:rgba(115,146,216,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
         <span class="card-title-text">Порядок книг</span>
       </div>
       <label class="btn btn-glass btn-sm" style="cursor:pointer;margin:0">
@@ -991,7 +1045,7 @@ input[type=range]::-moz-range-thumb{
 
   <!-- Обложка итоговой книги -->
   <div class="card" id="smcover" style="display:none">
-    <div class="card-title"><div class="card-title-icon" style="background:rgba(168,85,247,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><span class="card-title-text">Обложка итоговой книги</span><span style="font-size:11px;font-weight:400;color:var(--text3);margin-left:8px">(необязательно)</span></div>
+    <div class="card-title"><div class="card-title-icon" style="background:rgba(143,132,200,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><span class="card-title-text">Обложка итоговой книги</span><span style="font-size:11px;font-weight:400;color:var(--text3);margin-left:8px">(необязательно)</span></div>
     <div class="card-body">
     <div class="ced">
       <!-- Canvas / Cropper -->
@@ -1215,7 +1269,7 @@ async function loadFontData(){
   if(!Object.keys(FONT_DATA).length){
     const container = document.getElementById('fddItems');
     if(container) container.insertAdjacentHTML('beforeend',
-      '<div style="padding:12px;font-size:11px;color:rgba(245,245,247,.4);text-align:center">'+
+      '<div style="padding:12px;font-size:11px;color:var(--text2);text-align:center">'+
       'Встроенные шрифты недоступны.<br>Добавьте свои кнопкой «＋ Свой шрифт».</div>');
   }
 }
@@ -1266,14 +1320,7 @@ async function udbDelete(file){
   });
 }
 
-let siteFace=null;
 function registerUserFont(rec){
-  if(/^Starlight\s*Rune/i.test(rec.family) && window.FontFace && document.fonts){
-    const face=new FontFace('StarlightPersonal','url(data:font/ttf;base64,'+rec.b64+')');
-    if(siteFace)document.fonts.delete(siteFace);
-    siteFace=face;
-    document.fonts.add(face);
-  }
   const styles = FONT_DATA[rec.family] || (FONT_DATA[rec.family] = []);
   const ex = styles.find(x=>x.file===rec.file);
   if(ex) ex.style = rec.style; else styles.push({file:rec.file, style:rec.style});
@@ -1371,7 +1418,6 @@ async function deleteUserFamily(fam){
     try{ await udbDelete(st.file); }catch(e){}
     delete B64_CACHE[st.file]; delete FONT_CACHE[st.file]; delete PREVIEW_CACHE[st.file];
   }
-  if(siteFace && /^Starlight\s*Rune/i.test(fam)){document.fonts.delete(siteFace);siteFace=null;}
   delete FONT_DATA[fam]; USER_FAMILIES.delete(fam);
   refreshFontLists();
   toast('Шрифт удалён', 'ok');
@@ -1817,6 +1863,7 @@ document.querySelectorAll('.nav-pills button').forEach(b=>{
 function setupDrop(zid,iid,fn){
   const z=document.getElementById(zid),inp=document.getElementById(iid);
   z.addEventListener('click',e=>{if(e.target!==inp)inp.click()});
+  z.addEventListener('keydown',e=>{if(e.target===z&&(e.key===' '||e.key==='Enter')){e.preventDefault();inp.click()}});
   inp.addEventListener('change',()=>fn(inp.files));
   z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('dg');});
   z.addEventListener('dragleave',()=>z.classList.remove('dg'));
