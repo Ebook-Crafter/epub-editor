@@ -10,15 +10,38 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=6">
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png?v=6">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=6">
-<link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="manifest" href="manifest.webmanifest?v=7">
 <meta name="description" content="Редактируйте обложки и метаданные EPUB, объединяйте книги и добавляйте разметку страниц для Kindle.">
 <meta property="og:title" content="EPUB Editor">
 <meta property="og:image" content="https://ebook-crafter.github.io/epub-editor/icon-512.png?v=6">
-<meta name="theme-color" content="#fbf7f2"/>
+<meta name="theme-color" content="#0b0c14"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <meta name="apple-mobile-web-app-title" content="EPUB Editor"/>
 <meta name="mobile-web-app-capable" content="yes"/>
+<script>
+(()=>{
+ const system=window.matchMedia?.('(prefers-color-scheme: dark)');
+ const key='epub-editor-theme';
+ let mode='auto';
+ try{const stored=localStorage.getItem(key);if(['day','night'].includes(stored)) mode=stored;}catch{}
+ function apply(){
+   const night=mode==='night'||(mode==='auto'&&(system?.matches??true));
+   document.documentElement.dataset.scheme=night?'night':'day';
+   document.querySelector('meta[name="theme-color"]').content=night?'#0b0c14':'#f3f6fc';
+   document.querySelectorAll('[data-mode]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode)));
+ }
+ apply();
+ if(system?.addEventListener) system.addEventListener('change',apply);
+ else system?.addListener?.(apply);
+ document.addEventListener('DOMContentLoaded',()=>{
+   document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+     mode=btn.dataset.mode;apply();try{localStorage.setItem(key,mode)}catch{}
+   }));
+   apply();
+ });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
@@ -31,14 +54,15 @@
    EPUB EDITOR — Dark Liquid Glass (referense-accurate)
 ══════════════════════════════════════════════ */
 :root{
+  --ink:255,255,255; color-scheme:dark;
   --bg:           #0b0c14;
   --bg2:          #0f1020;
   --card:         rgba(22,24,38,0.82);
   --card2:        rgba(30,33,52,0.70);
   --panel:        rgba(18,20,32,0.90);
-  --border:       rgba(255,255,255,0.08);
-  --border-light: rgba(255,255,255,0.14);
-  --shine:        rgba(255,255,255,0.05);
+  --border:       rgba(var(--ink),0.08);
+  --border-light: rgba(var(--ink),0.14);
+  --shine:        rgba(var(--ink),0.05);
   --blur:         22px;
   --blue:         #3b82f6;
   --blue-glow:    rgba(59,130,246,0.35);
@@ -49,7 +73,7 @@
   --text:         #e8eaf0;
   --text2:        rgba(232,234,240,0.55);
   --text3:        rgba(232,234,240,0.30);
-  --sep:          rgba(255,255,255,0.07);
+  --sep:          rgba(var(--ink),0.07);
   --r-xl:         20px;
   --r-lg:         16px;
   --r-md:         10px;
@@ -91,31 +115,11 @@ header{
   -webkit-backdrop-filter:blur(40px) saturate(180%);
   border-bottom:1px solid var(--border);
 }
-.hlogo{
-  display:flex;align-items:center;gap:10px;
-  font-size:16px;font-weight:700;letter-spacing:-.4px;
-  color:var(--text);
-}
-.hlogo-icon{
-  width:28px;height:28px;border-radius:8px;
-  overflow:hidden;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 1px 4px rgba(0,0,0,.3);
-}
-.hlogo-icon img{width:100%;height:100%;object-fit:cover;display:block}
-.hbadge{
-  font-size:10px;font-weight:600;letter-spacing:.8px;
-  color:rgba(255,255,255,.45);
-  background:rgba(255,255,255,.06);
-  border:1px solid var(--border);
-  padding:3px 9px;border-radius:20px;
-}
-
 /* ── NAV TABS (referense style) ── */
 .nav-wrap{padding:14px 24px 0;display:flex;justify-content:center;}
 .nav-pills{
   display:inline-flex;gap:1px;
-  background:rgba(255,255,255,.04);
+  background:rgba(var(--ink),.04);
   border:1px solid var(--border);
   border-radius:100px;
   padding:3px;
@@ -147,7 +151,7 @@ main{padding:16px 20px 48px;max-width:1160px;margin:0 auto;}
   backdrop-filter:blur(var(--blur)) saturate(160%);
   -webkit-backdrop-filter:blur(var(--blur)) saturate(160%);
   border:1px solid var(--border-light);
-  border-top-color:rgba(255,255,255,.18);
+  border-top-color:rgba(var(--ink),.18);
 }
 .card-title{
   display:flex;align-items:center;gap:10px;
@@ -168,13 +172,13 @@ main{padding:16px 20px 48px;max-width:1160px;margin:0 auto;}
 
 /* ── DROP ZONE ── */
 .dz{
-  border:1.5px dashed rgba(255,255,255,.13);
+  border:1.5px dashed rgba(var(--ink),.13);
   border-radius:var(--r-lg);
   padding:32px 20px;
   text-align:center;cursor:pointer;
   transition:all .22s;
   color:var(--text3);
-  background:rgba(255,255,255,.02);
+  background:rgba(var(--ink),.02);
 }
 .dz:hover,.dz.dg{
   border-color:rgba(59,130,246,.5);
@@ -201,8 +205,8 @@ main{padding:16px 20px 48px;max-width:1160px;margin:0 auto;}
   color:var(--text3);text-transform:uppercase;
 }
 input[type=text],input[type=number],select,textarea{
-  background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.09);
+  background:rgba(var(--ink),.05);
+  border:1px solid rgba(var(--ink),.09);
   border-radius:var(--r-sm);
   color:var(--text);
   font-family:inherit;font-size:13px;
@@ -215,8 +219,8 @@ input:focus,select:focus,textarea:focus{
   background:rgba(59,130,246,.05);
 }
 input[type=color]{
-  background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.09);
+  background:rgba(var(--ink),.05);
+  border:1px solid rgba(var(--ink),.09);
   border-radius:var(--r-sm);
   height:36px;width:100%;padding:3px;cursor:pointer;
 }
@@ -224,10 +228,10 @@ select option{background:#141625}
 textarea{
   resize:vertical;min-height:60px;
   line-height:1.5;
-  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;
+  scrollbar-width:thin;scrollbar-color:rgba(var(--ink),.15) transparent;
 }
 textarea::-webkit-scrollbar{width:4px}
-textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:2px}
 
 /* ── BUTTONS (referense pill style) ── */
 .btn{
@@ -247,10 +251,10 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .btn-green{background:#16a34a;color:#fff}
 .btn-green:hover{background:#15803d}
 .btn-glass{
-  background:rgba(255,255,255,.08);color:var(--text);
+  background:rgba(var(--ink),.08);color:var(--text);
   border:1px solid var(--border);
 }
-.btn-glass:hover{background:rgba(255,255,255,.13)}
+.btn-glass:hover{background:rgba(var(--ink),.13)}
 .btn-red{
   background:rgba(239,68,68,.13);color:var(--red);
   border:1px solid rgba(239,68,68,.22);
@@ -265,7 +269,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 /* ── BADGES ── */
 .badge{
   display:inline-flex;align-items:center;gap:5px;
-  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  background:rgba(var(--ink),.05);border:1px solid var(--border);
   border-radius:20px;padding:3px 10px;
   font-size:11px;color:var(--text3);
   margin:0 5px 5px 0;
@@ -277,7 +281,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .stage-wrap{
   border-radius:var(--r-lg);padding:12px;
   display:flex;flex-direction:column;gap:10px;
-  background:rgba(255,255,255,.03);
+  background:rgba(var(--ink),.03);
   border:1px solid var(--border);
 }
 .stage-toolbar{
@@ -310,7 +314,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .rpanel{display:flex;flex-direction:column;gap:8px}
 .rpanel-block{
   border-radius:var(--r-md);padding:13px;
-  background:rgba(255,255,255,.035);
+  background:rgba(var(--ink),.035);
   border:1px solid var(--border);
 }
 .rpanel-title{
@@ -324,12 +328,12 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .litem{
   display:flex;align-items:center;gap:7px;
   padding:7px 10px;
-  background:rgba(255,255,255,.03);
+  background:rgba(var(--ink),.03);
   border:1px solid transparent;
   border-radius:var(--r-sm);
   cursor:pointer;transition:all .15s;user-select:none;
 }
-.litem:hover{border-color:var(--sep);background:rgba(255,255,255,.06)}
+.litem:hover{border-color:var(--sep);background:rgba(var(--ink),.06)}
 .litem.sel{border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.08);}
 .litem-label{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)}
 .litem-del{font-size:12px;cursor:pointer;color:var(--text3);padding:0 2px;transition:color .15s;flex-shrink:0}
@@ -344,15 +348,15 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .card-body{overflow:visible}
 .fdd-trigger{
   width:100%;padding:8px 12px;
-  background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.09);
+  background:rgba(var(--ink),.05);
+  border:1px solid rgba(var(--ink),.09);
   border-radius:var(--r-sm);
   color:var(--text);font-family:inherit;font-size:13px;
   cursor:pointer;text-align:left;
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   transition:border-color .18s,background .18s;
 }
-.fdd-trigger:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+.fdd-trigger:hover{background:rgba(var(--ink),.08);border-color:rgba(var(--ink),.15)}
 .fdd-trigger.open{border-color:rgba(59,130,246,.5);background:rgba(59,130,246,.05)}
 .fdd-trigger-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fdd-arrow{font-size:10px;color:var(--text3);transition:transform .18s;flex-shrink:0}
@@ -370,14 +374,14 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .fdd-list{
   position:absolute;top:calc(100% + 4px);left:0;right:0;
   background:rgba(14,15,26,.99);
-  border:1px solid rgba(255,255,255,.12);
+  border:1px solid rgba(var(--ink),.12);
   border-radius:var(--r-md);
   z-index:600;
   max-height:min(290px,52vh);
   overflow-y:scroll;               /* scroll не auto — не пропадает на iOS */
   -webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;     /* ключевой фикс: не пропускает скролл выше */
-  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;
+  scrollbar-width:thin;scrollbar-color:rgba(var(--ink),.15) transparent;
   box-shadow:0 12px 40px rgba(0,0,0,.8),0 2px 8px rgba(0,0,0,.5);
   display:none;will-change:transform;
 }
@@ -385,7 +389,7 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 /* Открытие вверх — когда внизу мало места (absolute, backdrop-filter не мешает) */
 .fdd-list.up{top:auto;bottom:calc(100% + 4px);}
 .fdd-list::-webkit-scrollbar{width:4px}
-.fdd-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:2px}
+.fdd-list::-webkit-scrollbar-thumb{background:rgba(var(--ink),.18);border-radius:2px}
 
 /* Мобильный — ограничиваем высоту и увеличиваем tap-area */
 @media(max-width:580px){
@@ -397,25 +401,25 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .fdd-item{
   display:flex;align-items:center;gap:10px;
   padding:6px 12px;cursor:pointer;
-  border-bottom:1px solid rgba(255,255,255,.04);
+  border-bottom:1px solid rgba(var(--ink),.04);
   transition:background .1s;min-height:46px;
   /* Важно для iOS: предотвращаем потерю скролла */
   touch-action:pan-y;
 }
 .fdd-item:last-child{border-bottom:none}
-.fdd-item:hover{background:rgba(255,255,255,.06)}
+.fdd-item:hover{background:rgba(var(--ink),.06)}
 .fdd-item.sel{background:rgba(59,130,246,.14)}
-.fdd-preview{flex-shrink:0;width:110px;height:34px;display:block;border-radius:4px;background:rgba(255,255,255,.03)}
+.fdd-preview{flex-shrink:0;width:110px;height:34px;display:block;border-radius:4px;background:rgba(var(--ink),.03)}
 .fdd-meta{flex:1;min-width:0}
 .fdd-name{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fdd-styles{font-size:10px;color:var(--text3);opacity:.5;margin-top:1px}
 .fdd-search{
   padding:8px 10px;position:sticky;top:0;
-  background:rgba(14,15,26,.99);border-bottom:1px solid rgba(255,255,255,.07);z-index:1;
+  background:rgba(14,15,26,.99);border-bottom:1px solid rgba(var(--ink),.07);z-index:1;
 }
 .fdd-search input{
-  width:100%;background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.09);border-radius:6px;
+  width:100%;background:rgba(var(--ink),.06);
+  border:1px solid rgba(var(--ink),.09);border-radius:6px;
   color:var(--text);font-family:inherit;font-size:12px;
   padding:6px 10px;outline:none;
 }
@@ -429,24 +433,24 @@ textarea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius
 .font-style-scroll::-webkit-scrollbar{display:none}
 .fstyle-btn{
   flex-shrink:0;padding:6px 13px;border-radius:100px;
-  border:1px solid var(--border);background:rgba(255,255,255,.04);
+  border:1px solid var(--border);background:rgba(var(--ink),.04);
   color:var(--text2);font-family:inherit;font-size:11px;
   cursor:pointer;transition:all .15s;white-space:nowrap;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
-.fstyle-btn:hover{border-color:rgba(255,255,255,.18);color:var(--text)}
+.fstyle-btn:hover{border-color:rgba(var(--ink),.18);color:var(--text)}
 .fstyle-btn.active{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.4);color:#fff;}
 
 /* ── STYLE TOGGLES (referense B/I/S) ── */
 .style-toggles{display:flex;gap:4px}
 .stog{
   width:34px;height:30px;border-radius:var(--r-sm);
-  border:1px solid var(--border);background:rgba(255,255,255,.05);
+  border:1px solid var(--border);background:rgba(var(--ink),.05);
   color:var(--text2);font-family:inherit;font-size:13px;font-weight:700;
   cursor:pointer;transition:all .15s;
   display:flex;align-items:center;justify-content:center;
 }
-.stog:hover{background:rgba(255,255,255,.1)}
+.stog:hover{background:rgba(var(--ink),.1)}
 .stog.on{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.4);color:#fff}
 
 /* Props */
@@ -462,10 +466,10 @@ input[type=range]{
   background:transparent;outline:none;cursor:pointer;
 }
 input[type=range]::-webkit-slider-runnable-track{
-  height:4px;border-radius:2px;background:rgba(255,255,255,.12);
+  height:4px;border-radius:2px;background:rgba(var(--ink),.12);
 }
 input[type=range]::-moz-range-track{
-  height:4px;border-radius:2px;background:rgba(255,255,255,.12);
+  height:4px;border-radius:2px;background:rgba(var(--ink),.12);
 }
 input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
@@ -486,18 +490,18 @@ input[type=range]::-moz-range-thumb{
 .hbtn{
   width:30px;height:30px;border-radius:var(--r-sm);
   border:1px solid var(--border);
-  background:rgba(255,255,255,.05);color:var(--text2);font-size:14px;
+  background:rgba(var(--ink),.05);color:var(--text2);font-size:14px;
   cursor:pointer;display:flex;align-items:center;justify-content:center;
   transition:all .15s;-webkit-tap-highlight-color:transparent;
 }
-.hbtn:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.hbtn:hover{background:rgba(var(--ink),.1);color:var(--text)}
 .hbtn:disabled{opacity:.22;cursor:not-allowed}
 
 /* ── MASK TOOLBAR ── */
 .mask-toolbar{
   display:none;align-items:center;gap:8px;flex-wrap:wrap;
   padding:8px 10px;
-  background:rgba(255,255,255,.03);
+  background:rgba(var(--ink),.03);
   border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px;
 }
 .mask-toolbar.visible{display:flex}
@@ -513,18 +517,18 @@ input[type=range]::-moz-range-thumb{
 }
 .ctog.on{border-color:var(--blue)}
 .ctog-w{background:#fff}
-.ctog-b{background:#111;border:2px solid rgba(255,255,255,.2)}
+.ctog-b{background:#111;border:2px solid rgba(var(--ink),.2)}
 .ctog-b.on{border-color:var(--blue)}
 
 /* ── MERGE LIST ── */
 #mlist{list-style:none;display:flex;flex-direction:column;gap:6px}
 #mlist li{
-  background:rgba(255,255,255,.035);border:1px solid var(--border);
+  background:rgba(var(--ink),.035);border:1px solid var(--border);
   border-radius:var(--r-md);padding:10px 14px;
   display:flex;align-items:center;gap:10px;
   cursor:grab;user-select:none;transition:border-color .15s;
 }
-#mlist li:hover{border-color:rgba(255,255,255,.14)}
+#mlist li:hover{border-color:rgba(var(--ink),.14)}
 #mlist li.dg2{opacity:.4}
 #mlist li.dov{border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.06)}
 .dh{color:var(--text3);font-size:14px}
@@ -545,18 +549,18 @@ input[type=range]::-moz-range-thumb{
   transition:all .25s ease;pointer-events:none;
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   background:rgba(20,22,38,.92);
-  border:1px solid rgba(255,255,255,.12);color:var(--text2);
+  border:1px solid rgba(var(--ink),.12);color:var(--text2);
 }
 #toast.show{opacity:1;transform:translateY(0) scale(1)}
 #toast.err{border-color:rgba(239,68,68,.4);color:var(--red)}
 #toast.ok{border-color:rgba(34,197,94,.35);color:var(--green)}
 
 /* Loader */
-.ld{display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite;}
+.ld{display:none;width:14px;height:14px;border:2px solid rgba(var(--ink),.2);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Progress */
-.pbar{height:2px;background:rgba(255,255,255,.05);border-radius:1px;overflow:hidden;margin-top:10px;display:none}
+.pbar{height:2px;background:rgba(var(--ink),.05);border-radius:1px;overflow:hidden;margin-top:10px;display:none}
 .pbar.on{display:block}
 .pfill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));width:0%;transition:width .35s;border-radius:1px;}
 
@@ -566,7 +570,7 @@ input[type=range]::-moz-range-thumb{
 /* Crop modal */
 .mov{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;}
 .mov.open{display:flex}
-.mdl{background:rgba(14,15,26,.95);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-xl);padding:20px;width:min(680px,94vw);max-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);}
+.mdl{background:rgba(14,15,26,.95);border:1px solid rgba(var(--ink),.12);border-radius:var(--r-xl);padding:20px;width:min(680px,94vw);max-height:calc(100vh - 40px);display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);}
 .mtitle{font-size:16px;font-weight:700;color:var(--text);flex-shrink:0}
 .crop-area{flex:1;min-height:0;overflow:hidden;border-radius:var(--r-sm);background:#06070f}
 .crop-area img{display:block;max-width:100%}
@@ -574,13 +578,13 @@ input[type=range]::-moz-range-thumb{
 /* ── СТРАНИЦЫ KINDLE ── */
 .pg-switch{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0;cursor:pointer}
 .pg-switch input{position:absolute;opacity:0;width:0;height:0}
-.pg-switch span{position:absolute;inset:0;border-radius:24px;background:rgba(255,255,255,.12);border:1px solid var(--border);transition:background .2s,border-color .2s}
+.pg-switch span{position:absolute;inset:0;border-radius:24px;background:rgba(var(--ink),.12);border:1px solid var(--border);transition:background .2s,border-color .2s}
 .pg-switch span::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
 .pg-switch input:checked+span{background:var(--blue);border-color:var(--blue)}
 .pg-switch input:checked+span::after{transform:translateX(18px)}
 .pgk-row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .pgk-row .fg{flex:1;min-width:180px}
-.pgk-status{font-size:12px;color:var(--text2);line-height:1.6;padding:9px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px}
+.pgk-status{font-size:12px;color:var(--text2);line-height:1.6;padding:9px 12px;background:rgba(var(--ink),.03);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px}
 .pgk-body.off .pgk-row,.pgk-body.off .hint{opacity:.4;pointer-events:none}
 
 /* ── RESPONSIVE ── */
@@ -607,186 +611,90 @@ input[type=range]::-moz-range-thumb{
 }
 @media(max-width:400px){
   .nav-pills button{padding:6px 14px;font-size:12px}
-  .hlogo{font-size:15px}
-}
-/* Бумага и переплёт */
-:root{
- --bg:#f5eee9;--bg2:#efe4dd;--card:#fffaf5;--card2:#f8f1eb;--panel:#fffaf5;
- --text:#412c2a;--text2:#674e49;--text3:#785e58;--blue:#613f3d;--purple:#805851;
- --blue-glow:transparent;--amber:#945e36;--green:#43614e;--red:#973f38;
- --border:#d8c6be;--border-light:#dfd0c7;--sep:#e7d9d1;--blur:0;
- --serif:"Bodoni 72","Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
- --r-xl:18px;--r-lg:14px;--r-md:10px;--r-sm:8px;
-}
-body{background:linear-gradient(167deg,#faf6f1,#f1e7e1 85%) fixed;letter-spacing:0;color-scheme:light}
-header{height:82px;padding:0 max(24px,calc((100vw - 1100px)/2));background:#fbf7f2f7;border-color:var(--border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.hlogo{font:normal 28px/1 var(--serif);letter-spacing:-1.25px;gap:13px;white-space:nowrap}
-.hlogo-icon{width:52px;height:52px;border-radius:12px;box-shadow:none}
-.nav-wrap{padding:0}
-.nav-pills{border:1px solid var(--border);padding:4px;gap:2px;background:#f1e7e1}
-.nav-pills button{padding:10px 22px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text2);font-size:14px}
-.nav-pills button.active,.nav-pills button.active:hover{color:#fffaf6;background:#563937;box-shadow:0 2px 4px #512e281c}
-.nav-pills svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
-main{max-width:1148px;padding:28px 24px 60px}
-.card{background:var(--card);border:1px solid var(--border-light);box-shadow:0 5px 18px #482c2006;margin-bottom:18px;backdrop-filter:none;-webkit-backdrop-filter:none}
-.card-title{padding:16px 22px;gap:12px}
-.card-title-text,.mtitle{font:normal 25px/1.17 var(--serif);letter-spacing:-.65px}
-.card-title-icon{background:#efe3da!important;color:var(--blue)!important;width:32px;height:32px;border-radius:50%}
-.card-title-icon svg{stroke:currentColor!important}
-.card-body{padding:20px 22px}
-.tab>.entry{background:none;box-shadow:none;border:0;margin:clamp(32px,7vh,80px) auto 0;max-width:1040px}
-.entry>.card-body{padding:0}
-.dz{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;margin:auto;min-height:414px;padding:48px clamp(36px,6vw,80px);border:1px solid #d0bcb2;border-radius:22px;color:var(--text);background:linear-gradient(107deg,#fffdf9,#fff8f1 53%,#f0dcd3);box-shadow:0 18px 54px -32px #5c3e3952;isolation:isolate}
-.dz:before{content:"";position:absolute;inset:9px;border:1px solid #ae807955;border-radius:14px;pointer-events:none}
-.dz:hover,.dz.dg{background:linear-gradient(107deg,#fffdf9,#fdf5ee 52%,#e7cfc5);border-color:#99706a;color:var(--text)}
-.dz.dg:before{border:2px dashed var(--blue)}
-.intro{flex:1;min-width:0;position:relative;z-index:1}
-.eyebrow{display:flex;align-items:center;gap:11px;font:600 10.5px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;color:#815d55}
-.eyebrow:before{content:"";width:32px;height:1px;background:currentColor}
-.dz h1{font:400 clamp(44px,5vw,65px)/1.04 var(--serif);letter-spacing:-.045em;margin:20px 0 15px;text-wrap:balance}
-.dz p{font-size:15px;line-height:1.65;max-width:365px;color:var(--text2)}
-.dz .choose{margin:26px 0 10px;padding:13px 24px;min-height:48px;font-size:14px;background:#563937;color:#fffaf5;gap:12px}
-.dz:hover .choose{background:#714e49}
-.choose svg{height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:1.65}
-.dz small{display:block;color:var(--text3);font-size:12px}
-.bookplate{width:44%;max-width:380px;flex:none;pointer-events:none}
-.flourish{display:flex;align-items:center;justify-content:center;gap:14px;margin:32px 0;color:#906e61;font-size:22px}
-.flourish:before,.flourish:after{content:"";height:1px;width:80px;background:#cdb4a7}
-.tab.ready>.entry{margin:0 0 16px;max-width:none}
-.ready .bookplate,.ready .intro p,.ready .intro small,.ready .eyebrow,.ready .flourish{display:none}
-.ready .dz{min-height:0;padding:14px 20px;border-radius:14px;box-shadow:none}
-.ready .dz:before{display:none}
-.ready .intro{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.ready .intro h1{font-size:24px;margin:0;letter-spacing:-.5px}
-.ready .choose{margin:0;padding:10px 18px;min-height:40px;font-size:13px}
-#bookmark,#ficStatus{background:#fffaf5;padding:18px;border-radius:14px;border:1px solid var(--border);overflow-wrap:anywhere}
-#bookmark a{color:var(--blue)!important;font-weight:600}
-#ebadges{display:flex;flex-wrap:wrap;gap:6px}
-.badge{padding:5px 12px;font-size:12px;margin:0;background:#fff9f4;flex-wrap:wrap;overflow-wrap:anywhere;max-width:100%}
-.badge span,.mfi,.pg,.fg,.ced>*,.rpanel-block,.stage-wrap,.stage-inner,.stage-toolbar>*{min-width:0;max-width:100%}
-.mfn,.mfm,.litem-label{overflow-wrap:anywhere}
-.btn{min-height:40px;font-size:13px;font-weight:500;justify-content:center}
-.btn-sm{font-size:12px;padding:7px 13px;min-height:34px}
-.btn-glass,.hbtn,.stog,.fstyle-btn,.fdd-trigger,#mlist li,.litem{background:#fffdf9;border-color:var(--border);color:var(--text2)}
-.btn-blue,.btn-purple,.btn-green{background:#583b38;color:#fff;box-shadow:none}
-.btn-blue:hover,.btn-purple:hover,.btn-green:hover{background:#77534e;box-shadow:none}
-.btn-glass:hover,.hbtn:hover,.stog:hover,.fstyle-btn:hover,.fdd-trigger:hover,.fdd-item:hover,#mlist li:hover,.litem:hover{background:#f2e3d9;color:var(--text);border-color:#bc9d91}
-.fstyle-btn.active,.stog.on,.hbtn.on{background:var(--blue);color:white}
-.litem.sel,.fdd-trigger.open,.fdd-item.sel,#mlist li.dov,.ufont-add,.fnum,.pgk-status{background:#f2e6de;border-color:#c6a99b;color:#5b3935}
-.ufont-add:hover{background:#e7d3c6;border-color:#936b60}
-#ssave,#smbtn{margin:16px 0 24px}
-.rpanel-block,.stage-wrap,.mask-toolbar{background:#f7efe9;border-color:var(--border-light)}
-.stage-inner,.crop-area{background:#423633}
-.rpanel-title,.pg-label,.flabel{color:#73554e;font-size:11px;letter-spacing:.5px}
-input[type=text],input[type=number],input[type=color],select,textarea,.fdd-search input{background:#fffefa;border:1px solid #d5c1b6;color:var(--text)}
-input:focus,select:focus,textarea:focus,.fdd-search input:focus{border-color:#87635b!important;background-color:#fff!important}
-input::placeholder,textarea::placeholder{color:#927b73}
-select option,.fdd-list,.fdd-search,.mdl,#toast{background:#fffaf6;color:var(--text)}
-.fdd-list,#toast,.mdl{border:1px solid #cbb4a8;box-shadow:0 10px 35px #44271d27}
-.fdd-list,.font-style-scroll,textarea{scrollbar-color:#bda398 transparent}
-.fdd-list::-webkit-scrollbar-thumb,textarea::-webkit-scrollbar-thumb{background:#bda398}
-.fdd-item{border-color:var(--sep)}
-.fdd-preview{background:#614846!important}
-.fdd-badge,.fdd-del{color:#82574d}
-.fdd-del:hover{color:#902d29}
-.fdd-styles{opacity:1}
-.pg-switch span{background:#b09b92;border-color:#ae968c}
-input[type=range]::-webkit-slider-runnable-track{background:#cfb9ac}
-input[type=range]::-moz-range-track{background:#cfb9ac}
-input[type=range]::-webkit-slider-thumb{box-shadow:none;width:18px;height:18px;margin-top:-7px}
-.hint,.stage-hint,.llist-empty{font-size:12px;line-height:1.5}
-:focus-visible,.pg-switch input:focus-visible+span{outline:2px solid #915f50;outline-offset:3px}
-@media(max-width:800px){
- .dz{padding:40px 34px;min-height:360px}.bookplate{width:38%}.dz h1{font-size:42px}
- .nav-pills button{padding:10px 15px;font-size:13px}
-}
-@media(max-width:640px){
- header{height:auto;flex-direction:column;gap:13px;padding:13px 12px 12px;position:relative}
- .hlogo{font-size:25px;gap:10px}.hlogo-icon{width:42px;height:42px;border-radius:10px}
- .nav-wrap{width:100%}.nav-pills{width:min(100%,370px)}.nav-pills button{flex:1;padding:10px 5px;font-size:13px;gap:6px}
- main{padding:18px 12px 38px}.tab>.entry{margin:6px auto 0}
- .dz{flex-direction:column-reverse;gap:12px;text-align:center;padding:26px 20px 32px;background:linear-gradient(173deg,#efddd4,#fffaf6 58%)}
- .bookplate{width:min(64%,216px)}.eyebrow{justify-content:center;font-size:10px;gap:7px}.eyebrow:before{display:none}
- .dz h1{font-size:clamp(32px,9vw,44px);margin:12px 0}.dz p{font-size:14px;line-height:1.5;margin:auto}
- .intro{width:100%}.dz .choose{margin-top:20px}.flourish{margin:18px auto}
- .ready .intro h1{display:none}.ready .choose{width:100%;margin:0}.ready .dz{padding:8px}
- .card-title-text{font-size:21px}.card-title{padding:12px 14px;gap:8px}.card-body{padding:14px}
- .pg2,.pg3{grid-template-columns:repeat(2,minmax(0,1fr))}
- input[type=text],input[type=number],select,textarea,.slider-row input[type=number],.fdd-search input{font-size:16px}
- .slider-row input[type=number]{width:64px}
- .stage-toolbar .bgrp{flex-wrap:wrap}.stage-toolbar select{max-width:100%}
- .hbtn{min-height:36px;min-width:36px}.btn-sm{min-height:38px}
- .badge{border-radius:10px}.rpanel-block{min-width:0}
- #toast{right:12px;max-width:calc(100% - 24px)}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
 
-.bookplate{height:auto}
-.ready .before-load,.tab:not(.ready) .after-load{display:none}
-#bookmark strong{display:flex;align-items:center;gap:14px;font:24px var(--serif)}
-#bookmark img{border-radius:10px}
-#ficHint{color:var(--text2)!important}
-.nav-pills svg{pointer-events:none}
+}
+
+@font-face{font-family:StarlightLocal;src:local("StarlightRune"),local("Starlight Rune"),local("Starlight Rune - Personal Use");font-display:swap}
+.site-name{background:none;border:0;color:var(--text);font:400 25px/1.15 StarlightPersonal,StarlightLocal,Georgia,serif;white-space:nowrap;cursor:pointer}
+.modes{display:flex;align-items:center;padding:3px;border:1px solid var(--border);background:rgba(var(--ink),.045);border-radius:30px}
+.modes button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;min-width:40px;background:none;border:0;color:var(--text2);padding:0 13px;font:500 12px system-ui;cursor:pointer;border-radius:22px}
+.modes button:hover{color:var(--text)}
+.modes [aria-pressed=true]{background:rgba(var(--ink),.13);color:var(--text)}
+.modes svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+:root[data-scheme=day]{
+ color-scheme:light;--ink:30,55,96;--bg:#f3f6fc;--bg2:#eaeff9;--card:rgba(255,255,255,.88);--card2:#f6f8fe;--panel:#fff;
+ --border:#dce3ef;--border-light:#cbd5e5;--sep:#e3e8f1;--text:#17223a;--text2:#475771;--text3:#596980;
+ --blue:#205fd2;--blue-glow:rgba(33,94,213,.16);--purple:#793bc0;--green:#167244;--red:#b02b3a;--amber:#935608;
+}
+[data-scheme=day] header{background:rgba(249,251,255,.85)}
+[data-scheme=day] .modes [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #22336622}
+[data-scheme=day] .card{border-color:var(--border);box-shadow:0 3px 18px #1a335408}
+[data-scheme=day] .dz{border-color:#afc0db}
+[data-scheme=day] .dz:hover,[data-scheme=day] .dz.dg{border-color:var(--blue)}
+[data-scheme=day] :is(.fdd-list,.fdd-search,.mdl,select option,#toast){background:#fff;box-shadow:0 8px 30px #1b30422a}
+[data-scheme=day] .fdd-preview{background:#34425b}
+[data-scheme=day] :is(.fdd-badge,#ficBookmark){color:var(--blue)!important}
+[data-scheme=day] :is(.fstyle-btn.active,.stog.on){color:var(--blue)}
+[data-scheme=day] .btn-green{background:#167244}
+[data-scheme=day] .fdd-del:hover{color:var(--red)}
+[data-scheme=day] .pg-switch input:not(:checked)+span{background:#b7c2d4}
+[data-scheme=day] input::placeholder,[data-scheme=day] textarea::placeholder{color:#67758b}
+[data-scheme=night]{--text2:#b4b9cb;--text3:#9197ad}
+.ced>*,.stage-wrap,.rpanel-block,.fg,.mfi{min-width:0}
+.mfn,.badge{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:600px){
+ .site-name{font-size:21px}.modes button{padding:0 9px;min-height:34px}.modes span{display:none}
+ .modes [data-mode=auto] span{display:inline}.modes button{gap:4px}
+ header{padding:0 10px;gap:4px}
+ .stage-toolbar .bgrp{flex-wrap:wrap}
+ input[type=text],input[type=number],select,textarea,.fdd-search input{font-size:16px}
+}
+@media(max-width:350px){.modes [data-mode=auto] span{display:none}.site-name{font-size:19px}}
 </style>
 </head>
 <body>
 
 <header>
-<div class="hlogo"><div class="hlogo-icon"><img src="icon-180.png?v=6" alt=""></div>EPUB Editor</div>
-<div class="nav-wrap"><div class="nav-pills">
-<button class="active" data-tab="ed"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1z M14 6l4 4"/></svg>Редактор</button>
-<button data-tab="mg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4q7-1 10 2 3-3 10-2v15q-7-1-10 2-3-3-10-2z M12 6v15"/></svg>Объединение</button>
-</div></div></header>
+  <button type="button" class="site-name" onclick="pickUserFonts()" title="Добавить Starlight Rune с устройства" aria-label="EPUB Editor — добавить свой шрифт">EPUB Editor</button>
+  <div class="modes" role="group" aria-label="Тема оформления">
+    <button type="button" data-mode="day" aria-label="Дневная тема" title="Дневная"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>День</span></button>
+    <button type="button" data-mode="night" aria-label="Ночная тема" title="Ночная"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg><span>Ночь</span></button>
+    <button type="button" data-mode="auto" aria-label="Авто — как в системе" title="Как в системе"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg><span>Авто</span></button>
+  </div>
+</header>
+<div class="nav-wrap">
+  <div class="nav-pills">
+    <button class="active" data-tab="ed">Редактор</button>
+    <button data-tab="mg">Объединение</button>
+  </div>
+</div>
+
 <main>
 
 <!-- ════════════════ РЕДАКТОР ════════════════ -->
 <div id="tab-ed" class="tab active">
 
   <!-- Загрузка -->
-  <div class="card entry">
+  <div class="card">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(59,130,246,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <span class="card-title-text">Файл</span>
+    </div>
     <div class="card-body">
       <section id="bookmark" style="margin-bottom:16px" hidden>
-        <strong><img src="download-icon-180.png?v=6" width="56" height="56" alt="">Закладка Safari</strong>
-<p style="margin:10px 0">На Mac перетащите ссылку <a id="ficBookmark">DOWNLOAD</a> на панель избранного. На iPhone и iPad добавьте любую страницу в закладки, затем замените адрес закладки скопированным кодом.</p>
+        <strong>Закладка Safari</strong>
+<p style="margin:10px 0">На Mac перетащите ссылку <a id="ficBookmark" style="color:#92bfff">DOWNLOAD</a> на панель избранного. На iPhone и iPad добавьте любую страницу в закладки, затем замените адрес закладки скопированным кодом.</p>
 <button type="button" class="btn btn-glass btn-sm" id="ficCopyCode">Копировать адрес закладки</button> <span id="ficHint" role="status"></span>
 <details><summary style="cursor:pointer;margin:8px 0">Посмотреть адрес</summary><textarea readonly id="ficCode" style="font-size:12px"></textarea></details>
 <p>Откройте работу в Safari под своим аккаунтом и выберите закладку. Оставьте обе вкладки открытыми. Закладка передаёт EPUB, идентификатор работы и доступную обложку в новую вкладку ebook-crafter.github.io. Пароль и cookies в редактор не передаются.</p>
       </section>
       <div id="ficStatus" role="status" style="margin-bottom:10px;font-size:13px" hidden></div>
-      <div class="dz" id="ddrop" role="button" tabindex="0">
+      <div class="dz" id="ddrop">
         <input type="file" id="dinput" accept=".epub"/>
-        <div class="intro">
- <div class="eyebrow">Обложка и метаданные</div>
- <h1><span class="before-load">Оформить книгу</span><span class="after-load">Файл книги</span></h1>
- <p>Измените обложку, название и автора. Подготовьте страницы для Kindle.</p>
- <span class="btn choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M6 9l6-6 6 6M3 15v6h18v-6"/></svg><span class="before-load">Выбрать EPUB</span><span class="after-load">Заменить EPUB</span></span>
- <small>или перетащите файл сюда</small></div>
- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 346" width="400" height="346" fill="none" aria-hidden="true" class="bookplate">
-<defs>
-<path id="edspark" d="M0-29C2-5 4-3 21 0 4 3 2 5 0 29-2 5-4 3-21 0-4-3-2-5 0-29Z"/>
-<g id="edleaf" stroke="#5b3936" stroke-linejoin="round" stroke-linecap="round">
-<path d="M200 208Q150 148 61 168L16 274Q120 245 188 293H200" fill="#583c39" stroke-width="5"/>
-<path d="M200 214Q140 152 69 165L25 263Q107 238 200 284Z" fill="#b68b78" stroke-width="2"/>
-<path d="M200 211C160 166 110 146 64 159L31 253Q128 238 200 281Z" fill="#fff4df" stroke-width="2"/>
-<path d="M200 210Q160 151 75 151L39 244C100 235 160 245 200 281Z" fill="#edd6bf" stroke-width="1.8"/>
-<path d="M200 208Q154 144 86 142L51 232Q141 224 200 281Z" fill="#fff9ed" stroke-width="1.8"/>
-<path d="M200 208C170 167 140 133 101 125L67 219C134 223 178 253 200 281Z" fill="#d5aa92" stroke-width="1.8"/>
-<path d="M200 208C175 155 150 135 113 111L84 211C146 229 175 248 200 281Z" fill="#fff8ea" stroke-width="2.4"/>
-<path d="M200 207Q176 142 133 96L107 199Q162 223 200 281Z" fill="#faf0df" stroke-width="1.8"/>
-<path d="M193 250Q162 205 119 193L139 115M184 252Q153 220 91 207M170 253Q123 224 76 225M152 253Q120 239 67 238" stroke="#ac7961" stroke-width="1.2"/>
-</g></defs>
-<circle cx="200" cy="159" r="139" fill="#d9bbb0" opacity=".5"/>
-<g stroke="#ad8173" stroke-width=".9"><circle cx="200" cy="159" r="148"/><circle cx="200" cy="159" r="142" stroke-dasharray="1 6"/></g>
-<g fill="#fff9ec"><use href="#edspark" transform="translate(200 105) scale(1.85)"/><use href="#edspark" transform="translate(115 65) scale(.62)"/><use href="#edspark" transform="translate(290 92) scale(.75)"/></g>
-<g fill="#784c45"><use href="#edspark" transform="translate(203 105) scale(.72)"/><use href="#edspark" transform="translate(243 58) scale(.42)"/><use href="#edspark" transform="translate(45 120) scale(.62)"/><use href="#edspark" transform="translate(351 150) scale(.55)"/><circle cx="170" cy="72" r="2.5"/><circle cx="257" cy="91" r="1.8"/><circle cx="77" cy="117" r="2"/></g>
-<path d="M46 293Q200 275 354 293Q200 310 46 293Z" fill="#643d33" opacity=".10"/>
-<use href="#edleaf"/><use href="#edleaf" transform="translate(400) scale(-1 1)"/>
-<path d="M200 282V208" stroke="#573a36" stroke-width="2"/>
-<path d="M246 252Q264 237 284 236L262 324 254 304 231 314Z" fill="#93605a" stroke="#563937" stroke-width="2"/>
-<path d="M257 253L243 299" stroke="#e1b89d" stroke-width="1.3"/>
-</svg>
-</div>
- <div class="flourish" aria-hidden="true">✦</div>
+        <div class="dz-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor"/><polyline points="17 8 12 3 7 8" stroke="currentColor"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"/></svg></div>
+        <p>Перетащите <strong>.epub</strong> сюда или нажмите для выбора</p>
+      </div>
       <div id="emeta" style="display:none;margin-top:10px"><div id="ebadges"></div></div>
     </div>
   </div>
@@ -1031,42 +939,18 @@ input[type=range]::-webkit-slider-thumb{box-shadow:none;width:18px;height:18px;m
 <div id="tab-mg" class="tab">
 
   <!-- Загрузка файлов -->
-  <div class="card entry">
+  <div class="card">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(168,85,247,.15)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <span class="card-title-text">Файлы для объединения</span>
+    </div>
     <div class="card-body">
-      <div class="dz" id="mdrop" role="button" tabindex="0">
+      <div class="dz" id="mdrop">
         <input type="file" id="minput" accept=".epub" multiple/>
-        <div class="intro">
- <div class="eyebrow">Сборник EPUB</div>
- <h1><span class="before-load">Объединить книги</span><span class="after-load">Книги сборника</span></h1>
- <p>Выберите несколько книг, задайте их порядок и оформите общую обложку.</p>
- <span class="btn choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M6 9l6-6 6 6M3 15v6h18v-6"/></svg><span class="before-load">Выбрать файлы</span><span class="after-load">Добавить книги</span></span>
- <small>или перетащите книги сюда</small></div>
- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 346" width="400" height="346" fill="none" aria-hidden="true" class="bookplate">
-<defs>
-<path id="mgspark" d="M0-29C2-5 4-3 21 0 4 3 2 5 0 29-2 5-4 3-21 0-4-3-2-5 0-29Z"/>
-<g id="mgleaf" stroke="#5b3936" stroke-linejoin="round" stroke-linecap="round">
-<path d="M200 208Q150 148 61 168L16 274Q120 245 188 293H200" fill="#583c39" stroke-width="5"/>
-<path d="M200 214Q140 152 69 165L25 263Q107 238 200 284Z" fill="#b68b78" stroke-width="2"/>
-<path d="M200 211C160 166 110 146 64 159L31 253Q128 238 200 281Z" fill="#fff4df" stroke-width="2"/>
-<path d="M200 210Q160 151 75 151L39 244C100 235 160 245 200 281Z" fill="#edd6bf" stroke-width="1.8"/>
-<path d="M200 208Q154 144 86 142L51 232Q141 224 200 281Z" fill="#fff9ed" stroke-width="1.8"/>
-<path d="M200 208C170 167 140 133 101 125L67 219C134 223 178 253 200 281Z" fill="#d5aa92" stroke-width="1.8"/>
-<path d="M200 208C175 155 150 135 113 111L84 211C146 229 175 248 200 281Z" fill="#fff8ea" stroke-width="2.4"/>
-<path d="M200 207Q176 142 133 96L107 199Q162 223 200 281Z" fill="#faf0df" stroke-width="1.8"/>
-<path d="M193 250Q162 205 119 193L139 115M184 252Q153 220 91 207M170 253Q123 224 76 225M152 253Q120 239 67 238" stroke="#ac7961" stroke-width="1.2"/>
-</g></defs>
-<circle cx="200" cy="159" r="139" fill="#d9bbb0" opacity=".5"/>
-<g stroke="#ad8173" stroke-width=".9"><circle cx="200" cy="159" r="148"/><circle cx="200" cy="159" r="142" stroke-dasharray="1 6"/></g>
-<g fill="#fff9ec"><use href="#mgspark" transform="translate(200 105) scale(1.85)"/><use href="#mgspark" transform="translate(115 65) scale(.62)"/><use href="#mgspark" transform="translate(290 92) scale(.75)"/></g>
-<g fill="#784c45"><use href="#mgspark" transform="translate(203 105) scale(.72)"/><use href="#mgspark" transform="translate(243 58) scale(.42)"/><use href="#mgspark" transform="translate(45 120) scale(.62)"/><use href="#mgspark" transform="translate(351 150) scale(.55)"/><circle cx="170" cy="72" r="2.5"/><circle cx="257" cy="91" r="1.8"/><circle cx="77" cy="117" r="2"/></g>
-<path d="M46 293Q200 275 354 293Q200 310 46 293Z" fill="#643d33" opacity=".10"/>
-<use href="#mgleaf"/><use href="#mgleaf" transform="translate(400) scale(-1 1)"/>
-<path d="M200 282V208" stroke="#573a36" stroke-width="2"/>
-<path d="M246 252Q264 237 284 236L262 324 254 304 231 314Z" fill="#93605a" stroke="#563937" stroke-width="2"/>
-<path d="M257 253L243 299" stroke="#e1b89d" stroke-width="1.3"/>
-</svg>
-</div>
- <div class="flourish" aria-hidden="true">✦</div>
+        <div class="dz-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor"/><polyline points="17 8 12 3 7 8" stroke="currentColor"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor"/></svg></div>
+        <p>Перетащите <strong>.epub</strong> сюда или нажмите для выбора</p>
+        <p style="margin-top:5px;font-size:11px;color:var(--text3)">Можно добавлять по одному или несколько сразу</p>
+      </div>
     </div>
   </div>
 
@@ -1382,7 +1266,14 @@ async function udbDelete(file){
   });
 }
 
+let siteFace=null;
 function registerUserFont(rec){
+  if(/^Starlight\s*Rune/i.test(rec.family) && window.FontFace && document.fonts){
+    const face=new FontFace('StarlightPersonal','url(data:font/ttf;base64,'+rec.b64+')');
+    if(siteFace)document.fonts.delete(siteFace);
+    siteFace=face;
+    document.fonts.add(face);
+  }
   const styles = FONT_DATA[rec.family] || (FONT_DATA[rec.family] = []);
   const ex = styles.find(x=>x.file===rec.file);
   if(ex) ex.style = rec.style; else styles.push({file:rec.file, style:rec.style});
@@ -1480,6 +1371,7 @@ async function deleteUserFamily(fam){
     try{ await udbDelete(st.file); }catch(e){}
     delete B64_CACHE[st.file]; delete FONT_CACHE[st.file]; delete PREVIEW_CACHE[st.file];
   }
+  if(siteFace && /^Starlight\s*Rune/i.test(fam)){document.fonts.delete(siteFace);siteFace=null;}
   delete FONT_DATA[fam]; USER_FAMILIES.delete(fam);
   refreshFontLists();
   toast('Шрифт удалён', 'ok');
@@ -1925,7 +1817,6 @@ document.querySelectorAll('.nav-pills button').forEach(b=>{
 function setupDrop(zid,iid,fn){
   const z=document.getElementById(zid),inp=document.getElementById(iid);
   z.addEventListener('click',e=>{if(e.target!==inp)inp.click()});
-  z.addEventListener('keydown',e=>{if(e.target===z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inp.click()}});
   inp.addEventListener('change',()=>fn(inp.files));
   z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('dg');});
   z.addEventListener('dragleave',()=>z.classList.remove('dg'));
@@ -1972,14 +1863,7 @@ function ficInfo(msg){
   status.textContent=msg;
   status.hidden=!msg;
 }
-function bookmarkSetup(){
- const setup=location.hash==='#bookmark';
- fe('bookmark').hidden=!setup;
- document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(link=>{
-   const file=link.getAttribute('href').replace(/^download-/,'');
-   link.setAttribute('href',(setup?'download-':'')+file);
- });
-}
+function bookmarkSetup(){fe('bookmark').hidden=location.hash!=='#bookmark';}
 window.addEventListener('hashchange',bookmarkSetup);
 bookmarkSetup();
 function safariBook(){
@@ -2102,7 +1986,7 @@ async function loadEpub(files,image=null){
     document.getElementById('mtitle').value=meta.title;
     document.getElementById('mauthor').value=meta.author;
     S.rawImg=image;
-    document.getElementById('tab-ed').classList.add('ready');show('smeta');show('scover');show('ssave');
+    show('smeta');show('scover');show('ssave');
     await pgOnLoad(zip,op,od);
     document.getElementById('bcrop').style.display='inline-flex';
     initCanvas();
@@ -2718,7 +2602,7 @@ async function renderFinal(srcBitmap){
   return new Promise(res=>fc.toBlob(res,'image/jpeg',0.95));
 }
 
-function resetEd(){document.getElementById('tab-ed').classList.remove('ready');
+function resetEd(){
   ficInfo("");
   document.getElementById('aratio').value='0.636';
   S.zip=null;S.opfPath=null;S.fname=null;S.coverPathInZip=null;S.coverItemId=null;
@@ -2754,7 +2638,7 @@ async function loadMergeFiles(files){
   if(!added){toast('Файлы уже добавлены','err');return;}
   renderML();
   updateMgMeta();
-  document.getElementById('tab-mg').classList.add('ready');show('smord');show('smset');show('smcover');show('smbtn');setTimeout(mgInitHistory,100);
+  show('smord');show('smset');show('smcover');show('smbtn');setTimeout(mgInitHistory,100);
   show('mgpg');PGS.mg.count=null;pgRender('mg');
   toast(`Добавлено: ${added}. Всего: ${S.mg.files.length}`,'ok');
 }
@@ -2801,7 +2685,7 @@ function rmMg(i){
   updateMgMeta();
   // Скрываем объединить если осталась 1 или 0 книга
   if(S.mg.files.length<2) hide('smbtn');
-  if(!S.mg.files.length){document.getElementById('tab-mg').classList.remove('ready');hide('smbtn');hide('smord');hide('smset');hide('smcover');hide('mgpg');}
+  if(!S.mg.files.length){hide('smord');hide('smset');hide('smcover');hide('mgpg');}
   PGS.mg.count=null;pgRender('mg');
 }
 
@@ -3301,7 +3185,7 @@ function bldNav(T,tc){
   }).join('');
   return `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="ru"><head><meta charset="utf-8"/><title>Оглавление</title><style>nav ol{list-style:none;padding-left:1em}nav li{margin:.3em 0}nav a{color:inherit;text-decoration:none}</style></head><body><nav epub:type="toc" id="toc"><h1>${esc(T)}</h1><ol>${items}</ol></nav></body></html>`;
 }
-function resetMg(){document.getElementById('tab-mg').classList.remove('ready');
+function resetMg(){
   document.getElementById('mg-aratio').value='0.636';
   S.mg.files=[];
   S.mg.rawImg=null; S.mg.croppedImg=null; S.mg.layers=[]; S.mg.selId=null;
