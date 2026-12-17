@@ -296,6 +296,9 @@ textarea::-webkit-scrollbar-thumb{background:rgba(var(--ink),.15);border-radius:
 #stage-cropper-wrap{display:none;width:100%}
 #stage-cropper-wrap.active{display:block}
 #cropperImg{display:block;max-width:100%}
+.cover-stack{position:relative;max-width:100%;min-width:0;align-self:center}
+.cover-stack>canvas:first-child{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cover-stack>canvas:last-child{position:relative;width:100%}
 #stage-canvas-wrap{display:flex;justify-content:center;width:100%}
 #cvs{display:block;max-width:100%;height:auto;cursor:default;touch-action:none;}
 /* Merge tab stage: точная копия главного редактора */
@@ -737,7 +740,7 @@ main{padding-top:26px}
     </div>
     <div class="card-body">
       <section id="bookmark" style="margin-bottom:16px" hidden>
-        <strong>Закладка Safari</strong>
+        <strong>Закладка Safari · DOWNLOAD 2</strong>
 <p style="margin:10px 0">На Mac перетащите ссылку <a id="ficBookmark" style="color:var(--blue)">DOWNLOAD</a> на панель избранного. На iPhone и iPad добавьте любую страницу в закладки, затем замените адрес закладки скопированным кодом.</p>
 <button type="button" class="btn btn-glass btn-sm" id="ficCopyCode">Копировать адрес закладки</button> <span id="ficHint" role="status"></span>
 <details><summary style="cursor:pointer;margin:8px 0">Посмотреть адрес</summary><textarea readonly id="ficCode" style="font-size:12px"></textarea></details>
@@ -809,8 +812,9 @@ main{padding-top:26px}
           <!-- Cropper mode -->
           <div id="stage-cropper-wrap"><img id="cropperImg" src="" alt=""/></div>
           <!-- Canvas mode -->
-          <div id="stage-canvas-wrap"><canvas id="cvs"></canvas></div>
+          <div id="stage-canvas-wrap"><div class="cover-stack"><canvas id="photo" aria-hidden="true"></canvas><canvas id="cvs"></canvas></div></div>
         </div>
+        <div class="stage-hint" id="dimensions" hidden></div>
 
         <div class="stage-hint">
           🖱 Перетащи · ↔ Углы — масштаб · 🔄 Верх — поворот · ✏️ Двойной клик — текст
@@ -1073,8 +1077,9 @@ main{padding-top:26px}
         </div>
         <div class="stage-inner">
           <div id="mg-stage-cropper-wrap"><img id="mg-cropperImg" src="" alt=""/></div>
-          <div id="mg-stage-canvas-wrap"><canvas id="mg-cvs"></canvas></div>
+          <div id="mg-stage-canvas-wrap"><div class="cover-stack"><canvas id="mg-photo" aria-hidden="true"></canvas><canvas id="mg-cvs"></canvas></div></div>
         </div>
+        <div class="stage-hint" id="mg-dimensions" hidden></div>
         <div class="stage-hint">Добавьте изображение или пропустите этот шаг</div>
       </div>
       <!-- Слои текста -->
@@ -1942,18 +1947,48 @@ function safariBook(){
       let cover;
       try{
         const img=document.querySelector('img[class*="cover"],[class*="cover"] img,img[alt*="Обложк"]');
-        const src=img?.currentSrc||img?.src||document.querySelector('meta[property="og:image"]')?.content;
-        if(src){
-          const u=new URL(src,base);
-          if(u.protocol==='https:'&&!/logo|default|placeholder|avatar/i.test(u.pathname)){
-            const r=await fetch(u.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
-            if(r.ok&&/^image\/(jpeg|webp|png)/i.test(r.headers.get('Content-Type')||'')){
-              const b=await r.arrayBuffer();if(b.byteLength<=8388608)cover=b;
-            }
-          }
+        const choices=new Set(),add=x=>{
+          if(!x)return;
+          try{
+            const u=new URL(x,location.href);
+            if(u.protocol==='https:'&&!u.username&&!u.password&&!/logo|default|placeholder|avatar/i.test(u.pathname))choices.add(u.href);
+          }catch{}
+        };
+        add(img?.currentSrc||img?.src);
+        for(const n of [img,img?.parentElement,img?.closest('a')]){
+          for(const k of ['original','full','large','src','originalSrc','fullSrc'])add(n?.dataset?.[k]);
         }
+        const link=img?.closest('a')?.href;
+        if(link&&/\.(png|jpe?g|webp)(?:[?#]|$)/i.test(link))add(link);
+        const sets=[img,...(img?.closest('picture')?.querySelectorAll('source')||[])];
+        sets.flatMap(n=>[n?.srcset,n?.dataset?.srcset]).filter(Boolean)
+          .flatMap(x=>x.split(',')).map(x=>x.trim().split(/\s+/))
+          .sort((a,b)=>(parseFloat(b[1])||1)-(parseFloat(a[1])||1)).forEach(x=>add(x[0]));
+        add(img?.src);
+        add(document.querySelector('meta[property="og:image"]')?.content);
+        let score=0;
+        const signal=AbortSignal.timeout(9500);
+        const list=[...choices].slice(0,8);
+        const worker=async()=>{
+          while(list.length&&!signal.aborted){
+            const url=list.shift();
+            try{
+              const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal});
+              if(!r.ok||!/^image\/(jpeg|webp|png)/i.test(r.headers.get('Content-Type')||'')||+r.headers.get('Content-Length')>8388608)continue;
+              const blob=await r.blob();
+              if(blob.size>8388608)continue;
+              const bm=await createImageBitmap(blob),w=bm.width,h=bm.height;
+              bm.close();
+              if(cover&&w>=h&&img?.naturalHeight>img?.naturalWidth)continue;
+              const rank=w*h*(w<h?1:0.01);
+              const buf=await blob.arrayBuffer();
+              if(rank>score){score=rank;cover=buf;}
+            }catch{}
+          }
+        };
+        await Promise.all([worker(),worker()]);
       }catch{}
-      send({bytes,cover});
+      send({bytes,cover,quality:2});
     }catch{send({error:'network'});}
   };
   window.addEventListener('message',handle);
@@ -1988,7 +2023,11 @@ function safariReceive(){
       let img=null;
       if(d.cover instanceof ArrayBuffer&&d.cover.byteLength<=8388608)try{img=await createImageBitmap(new Blob([d.cover]));}catch{}
       if(!await loadEpub([new File([d.bytes],d.id+'.epub',{type:'application/epub+zip'})],img))throw Error();
-      ficInfo('EPUB получен из Safari. '+(img?'Проверьте обложку сайта.':S.rawImg?'Использована обложка книги.':'Обложку можно добавить вручную.'));
+      const picked=S.rawImg;
+      ficInfo('EPUB получен из Safari. '+(picked?
+        'Обложка '+(picked===img?'с Фикбука':'из EPUB')+' · '+picked.width+' × '+picked.height+' пикс.':'Обложку можно добавить вручную.')+
+        (d.quality===2?'':' Обновите адрес DOWNLOAD в настройках закладки для поиска крупной обложки.'));
+      if(img&&img!==picked)img.close();
     }catch{ficInfo('Не удалось прочитать EPUB из Safari.');}
   };
   const timer=setTimeout(()=>{window.removeEventListener('message',receive);ficInfo('Передача не завершилась. Вернитесь на Фикбук и скачайте EPUB вручную.');},120000);
@@ -2015,9 +2054,14 @@ async function loadEpub(files,image=null){
     const dir=opfDirOf(op);
     const covInfo=findCoverInfo(od,dir);
     if(od.querySelector('parsererror')||!od.querySelector('manifest')||!od.querySelector('spine itemref'))throw Error('Некорректная структура EPUB.');
-    if(!image&&covInfo){
+    let embedded=null;
+    if(covInfo){
       const cf=zip.file(pgJoin(dir,covInfo.href).path)||zip.file(covInfo.href);
-      if(cf)try{image=await createImageBitmap(await cf.async('blob'));}catch{}
+      if(cf)try{embedded=await createImageBitmap(await cf.async('blob'));}catch{}
+      if(embedded&&(!image||embedded.width*embedded.height>image.width*image.height)){
+        image=embedded;
+      }else if(embedded){embedded.close();embedded=null;}
+
     }
     if(S.zip){resetEd();HIST.length=0;HIST_IDX=-1;histSnapshot();histBtns();}
     ficInfo("");
@@ -2032,7 +2076,7 @@ async function loadEpub(files,image=null){
     show('emeta');
     document.getElementById('mtitle').value=meta.title;
     document.getElementById('mauthor').value=meta.author;
-    S.rawImg=image;
+    S.rawImg=image;S.embedded=embedded;
     show('smeta');show('scover');show('ssave');
     await pgOnLoad(zip,op,od);
     document.getElementById('bcrop').style.display='inline-flex';
@@ -2044,6 +2088,20 @@ async function loadEpub(files,image=null){
 // ═══════════════════════════════════════════════
 // CANVAS
 // ═══════════════════════════════════════════════
+// Keep pointer, layer and mask coordinates in the original logical space.
+function coverPhoto(front,src,prefix){
+  const back=fe(prefix+'photo'),label=fe(prefix+'dimensions');
+  front.parentElement.style.width=front.width+'px';
+  label.hidden=!src;
+  label.textContent=src?src.width+' × '+src.height+' пикс.':'';
+  if(!src){back.width=back.height=1;return;}
+  const scale=Math.min(window.devicePixelRatio||1,src.width/front.width,src.height/front.height,4);
+  back.width=Math.max(1,Math.round(front.width*scale));
+  back.height=Math.max(1,Math.round(front.height*scale));
+  const g=back.getContext('2d');
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(src,0,0,back.width,back.height);
+}
 function initCanvas(){
   // Размер canvas = размер отображаемого изображения (вписан в контейнер через CSS)
   const src=S.croppedImg||S.rawImg;
@@ -2057,6 +2115,7 @@ function initCanvas(){
     const ratio=parseFloat(document.getElementById('aratio').value);
     cvs.width=400; cvs.height=Math.round(400/ratio);
   }
+  coverPhoto(cvs,src,'');
   redraw();
 }
 
@@ -2097,7 +2156,7 @@ function enterCropMode(){
       checkCrossOrigin: false,
     });
   };
-  img.src=tmp.toDataURL('image/jpeg',0.92);
+  img.src=tmp.toDataURL('image/png');
   // кнопки
   hide('bcrop'); show('bapply'); show('bcancel');
 }
@@ -2133,9 +2192,7 @@ document.getElementById('cfile').addEventListener('change',async function(){
 function redraw(){
   ctx.clearRect(0,0,cvs.width,cvs.height);
   const src=S.croppedImg||S.rawImg;
-  if(src){
-    ctx.drawImage(src,0,0,cvs.width,cvs.height);
-  } else {
+  if(!src){
     ctx.fillStyle='#0a0a12';ctx.fillRect(0,0,cvs.width,cvs.height);
     ctx.fillStyle='rgba(255,255,255,.15)';ctx.font='12px Inter,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2556,7 +2613,7 @@ async function saveEpub(){
 
     // Рендерим финальную обложку в полном разрешении исходника
     const src=S.croppedImg||S.rawImg;
-    if(src){
+    if(src&&!(src===S.embedded&&!S.layers.length)){
       const mime=/\.png$/i.test(S.coverPathInZip||'')?'image/png':'image/jpeg';
       const blob=await renderFinalWithMasks(src,mime);
       if(blob){
@@ -2653,7 +2710,8 @@ function resetEd(){
   ficInfo("");
   document.getElementById('aratio').value='0.636';
   S.zip=null;S.opfPath=null;S.fname=null;S.coverPathInZip=null;S.coverItemId=null;
-  S.rawImg=null;S.croppedImg=null;S.layers=[];S.selId=null;
+  coverPhoto(cvs,null,'');
+  S.embedded=null;S.rawImg=null;S.croppedImg=null;S.layers=[];S.selId=null;
   hide('emeta');hide('smeta');hide('scover');hide('ssave');hide('ppanel');hide('spg');
   PGS.ed.force=false;PGS.ed.count=null;PGS.ed.det=null;
   document.getElementById('dinput').value='';document.getElementById('cfile').value='';
@@ -2770,6 +2828,7 @@ function mgInitCanvas(){
     const r=parseFloat(document.getElementById('mg-aratio').value);
     c.width=400; c.height=Math.round(400/r);
   }
+  coverPhoto(c,src,'mg-');
   mgRedraw();
 }
 
@@ -2791,7 +2850,7 @@ function mgEnterCrop(){
     const r=parseFloat(document.getElementById('mg-aratio').value);
     S.mg.cropInst=new Cropper(img,{aspectRatio:r,viewMode:1,autoCropArea:1.0,dragMode:'none',toggleDragModeOnDblclick:false,cropBoxMovable:true,cropBoxResizable:true,responsive:true,background:false,checkCrossOrigin:false});
   };
-  img.src=tmp.toDataURL('image/jpeg',.92);
+  img.src=tmp.toDataURL('image/png');
 }
 async function mgApplyCrop(){
   if(!S.mg.cropInst){mgExitCrop();return;}
@@ -3235,6 +3294,7 @@ function bldNav(T,tc){
 function resetMg(){
   document.getElementById('mg-aratio').value='0.636';
   S.mg.files=[];
+  if(S.mg.cvs)coverPhoto(S.mg.cvs,null,'mg-');
   S.mg.rawImg=null; S.mg.croppedImg=null; S.mg.layers=[]; S.mg.selId=null;
   if(S.mg.cropInst){S.mg.cropInst.destroy();S.mg.cropInst=null;}
   hide('smord');hide('smset');hide('smcover');hide('smbtn');hide('mg-ppanel');hide('mgpg');
@@ -3379,8 +3439,7 @@ function mgRedraw(){
   const c2=S.mg.cvs, c3=S.mg.ctx; if(!c2||!c3) return;
   c3.clearRect(0,0,c2.width,c2.height);
   const src=S.mg.croppedImg||S.mg.rawImg;
-  if(src){ c3.drawImage(src,0,0,c2.width,c2.height); }
-  else{
+  if(!src){
     c3.fillStyle='#0a0a12';c3.fillRect(0,0,c2.width,c2.height);
     c3.fillStyle='rgba(255,255,255,.12)';c3.font='11px Inter,sans-serif';
     c3.textAlign='center';c3.textBaseline='middle';
@@ -3932,9 +3991,7 @@ function delMaskOf(layerId){
 function redrawMain(){
   ctx.clearRect(0,0,cvs.width,cvs.height);
   const src=S.croppedImg||S.rawImg;
-  if(src){
-    ctx.drawImage(src,0,0,cvs.width,cvs.height);
-  } else {
+  if(!src){
     ctx.fillStyle='#0a0a12';ctx.fillRect(0,0,cvs.width,cvs.height);
     ctx.fillStyle='rgba(255,255,255,.15)';ctx.font='12px Inter,sans-serif';
     ctx.textAlign='center';ctx.textBaseline='middle';
